@@ -85,7 +85,6 @@ struct RecipeFormView: View {
             }
             .interactiveDismissDisabled(isDirty || isBusy)
             .onDisappear {
-                // Szkic w zakładce Dodaj zostaje przy zmianie zakładek.
                 if let recipe, !isDirty && !isBusy {
                     discardImports(keeping: [recipe.video?.url, recipe.audio?.url].compactMap { $0 })
                 }
@@ -144,7 +143,7 @@ struct RecipeFormView: View {
                 }
                 .disabled(isBusy)
             }
-        } footer: { Text("Zapisz swój pomysł w książce kucharskiej.") }
+        }
     }
 
     private var informationSection: some View {

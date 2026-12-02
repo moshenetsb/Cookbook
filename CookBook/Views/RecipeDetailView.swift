@@ -2,26 +2,56 @@ import SwiftUI
 import SwiftData
 
 struct RecipeDetailView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query private var recipes: [Recipe]
     @AppStorage("defaultServings") private var defaultServings = 1
     let recipeID: UUID
     @State private var checkedIngredients: Set<UUID> = []
     @State private var selectedMedia: MediaKind?
-    @State private var selectedServings: Int?
-
-    private var displayServings: Int {
-        selectedServings ?? ServingPreferences.normalizedDefault(defaultServings)
-    }
+    @State private var displayServings = 1
+    @State private var errorMessage: String?
+    @State private var isEditing = false
 
     var body: some View {
         Group {
             if let recipe = recipes.first(where: { $0.id == recipeID }) {
                 details(recipe)
                     .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) { FavoriteButton(recipe: recipe) }
+                        ToolbarItemGroup(placement: .topBarTrailing) {
+                            Button {
+                                isEditing = true
+                            } label: {
+                                Image(systemName: "pencil")
+                            }
+                            .accessibilityLabel("Edytuj przepis")
+                            .accessibilityIdentifier("edit-recipe-\(recipe.id.uuidString)")
+                            .tint(AppTheme.green)
+
+                            Button {
+                                do {
+                                    try withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                                        try RecipePersistence.toggleFavorite(recipe, in: modelContext)
+                                    }
+                                } catch {
+                                    errorMessage = error.localizedDescription
+                                }
+                            } label: {
+                                Image(systemName: recipe.isFavorite ? "heart.fill" : "heart")
+                                    .contentTransition(.symbolEffect(.replace))
+                            }
+                            .accessibilityLabel(recipe.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych")
+                            .accessibilityValue(recipe.isFavorite ? "Ulubiony" : "Nieulubiony")
+                            .accessibilityHint(recipe.title)
+                            .accessibilityIdentifier("favorite-\(recipe.id.uuidString)")
+                            .tint(recipe.isFavorite ? .pink : .gray)
+                        }
                     }
                     .sheet(item: $selectedMedia) { kind in
                         MediaPlayerView(kind: kind, attachment: kind == .video ? recipe.video : recipe.audio)
+                    }
+                    .sheet(isPresented: $isEditing) {
+                        RecipeFormView(recipe: recipe)
                     }
             } else {
                 ContentUnavailableView("Przepis został usunięty", systemImage: "book.closed")
@@ -30,10 +60,16 @@ struct RecipeDetailView: View {
         .navigationTitle("Przepis")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+        .alert("Nie udało się zapisać zmian", isPresented: Binding(
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) { errorMessage = nil }
+        } message: {
+            Text(errorMessage ?? "Spróbuj ponownie")
+        }
         .onAppear {
-            if selectedServings == nil {
-                selectedServings = ServingPreferences.normalizedDefault(defaultServings)
-            }
+            displayServings = ServingPreferences.normalizedDefault(defaultServings)
         }
         .onChange(of: displayServings) { _, _ in checkedIngredients.removeAll() }
     }
@@ -66,13 +102,56 @@ struct RecipeDetailView: View {
                     metadata("\(displayServings)", caption: "PORCJE", symbol: "person.2")
                 }
                 .padding(.vertical, 4)
-                Stepper("Porcje: \(displayServings)", value: Binding(
-                    get: { displayServings },
-                    set: { selectedServings = $0 }
-                ), in: ServingPreferences.recipeRange)
-                    .font(.subheadline)
-                    .accessibilityIdentifier("servingsStepper")
-                    .accessibilityValue("\(displayServings)")
+                HStack {
+                    Text("Porcje")
+                    Spacer()
+
+                    Button {
+                        displayServings = max(
+                            ServingPreferences.recipeRange.lowerBound,
+                            displayServings - 1
+                        )
+                    } label: {
+                        Image(systemName: "minus.circle.fill")
+                            .font(.title2)
+                            .foregroundStyle(
+                                displayServings <= ServingPreferences.recipeRange.lowerBound
+                                    ? Color.gray : AppTheme.green
+                            )
+                    }
+                    .disabled(displayServings <= ServingPreferences.recipeRange.lowerBound)
+                    .buttonStyle(.borderless)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityLabel("Zmniejsz porcje")
+
+                    Text("\(displayServings)")
+                        .font(.headline)
+                        .monospacedDigit()
+                        .frame(width: 25)
+                        .contentTransition(.numericText())
+                        .animation(
+                            reduceMotion ? nil : .snappy(duration: 0.2),
+                            value: displayServings
+                        )
+
+                    Button {
+                        displayServings = min(
+                            ServingPreferences.recipeRange.upperBound,
+                            displayServings + 1
+                        )
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.title2)
+                            .foregroundStyle(
+                                displayServings >= ServingPreferences.recipeRange.upperBound
+                                    ? Color.gray : AppTheme.green
+                            )
+                    }
+                    .disabled(displayServings >= ServingPreferences.recipeRange.upperBound)
+                    .buttonStyle(.borderless)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityLabel("Zwiększ porcje")
+                }
             }
             Section {
                 HStack(spacing: 10) {
@@ -122,33 +201,5 @@ struct RecipeDetailView: View {
             Text(caption).font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
-    }
-}
-
-struct IngredientCheckRow: View {
-    let ingredient: Ingredient
-    let servings: Int
-    let baseServings: Int
-    @Binding var checked: Set<UUID>
-
-    private var isChecked: Bool { checked.contains(ingredient.id) }
-
-    var body: some View {
-        Button {
-            if isChecked { checked.remove(ingredient.id) } else { checked.insert(ingredient.id) }
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: isChecked ? "checkmark.circle.fill" : "circle").foregroundStyle(AppTheme.green)
-                Text(ingredient.name).strikethrough(isChecked).foregroundStyle(AppTheme.ink)
-                Spacer(minLength: 4)
-                Text(ingredient.quantity(for: servings, baseServings: baseServings)).foregroundStyle(.secondary)
-            }
-            .font(.subheadline)
-            .frame(minHeight: 32)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(ingredient.name), \(ingredient.quantity(for: servings, baseServings: baseServings))")
-        .accessibilityValue(isChecked ? "Zaznaczony" : "Niezaznaczony")
     }
 }
