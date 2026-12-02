@@ -11,13 +11,23 @@ struct RecipeDetailView: View {
     @State private var selectedMedia: MediaKind?
     @State private var displayServings = 1
     @State private var errorMessage: String?
+    @State private var isEditing = false
 
     var body: some View {
         Group {
             if let recipe = recipes.first(where: { $0.id == recipeID }) {
                 details(recipe)
                     .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) {
+                        ToolbarItemGroup(placement: .topBarTrailing) {
+                            Button {
+                                isEditing = true
+                            } label: {
+                                Image(systemName: "pencil")
+                            }
+                            .accessibilityLabel("Edytuj przepis")
+                            .accessibilityIdentifier("edit-recipe-\(recipe.id.uuidString)")
+                            .tint(AppTheme.green)
+
                             Button {
                                 do {
                                     try withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
@@ -39,6 +49,9 @@ struct RecipeDetailView: View {
                     }
                     .sheet(item: $selectedMedia) { kind in
                         MediaPlayerView(kind: kind, attachment: kind == .video ? recipe.video : recipe.audio)
+                    }
+                    .sheet(isPresented: $isEditing) {
+                        RecipeFormView(recipe: recipe)
                     }
             } else {
                 ContentUnavailableView("Przepis został usunięty", systemImage: "book.closed")
