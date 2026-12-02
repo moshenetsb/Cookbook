@@ -2,16 +2,13 @@ import SwiftUI
 import SwiftData
 
 struct RecipeDetailView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query private var recipes: [Recipe]
     @AppStorage("defaultServings") private var defaultServings = 1
     let recipeID: UUID
     @State private var checkedIngredients: Set<UUID> = []
     @State private var selectedMedia: MediaKind?
-    @State private var selectedServings: Int?
-
-    private var displayServings: Int {
-        selectedServings ?? ServingPreferences.normalizedDefault(defaultServings)
-    }
+    @State private var displayServings = 1
 
     var body: some View {
         Group {
@@ -31,9 +28,7 @@ struct RecipeDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .onAppear {
-            if selectedServings == nil {
-                selectedServings = ServingPreferences.normalizedDefault(defaultServings)
-            }
+            displayServings = ServingPreferences.normalizedDefault(defaultServings)
         }
         .onChange(of: displayServings) { _, _ in checkedIngredients.removeAll() }
     }
@@ -68,37 +63,53 @@ struct RecipeDetailView: View {
                 .padding(.vertical, 4)
                 HStack {
                     Text("Porcje")
-                        .font(.subheadline)
                     Spacer()
-                    HStack(spacing: 16) {
-                        Button {
-                            selectedServings = displayServings - 1
-                        } label: {
-                            Image(systemName: "minus.circle.fill")
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(AppTheme.green)
-                        }
-                        .disabled(displayServings <= ServingPreferences.recipeRange.lowerBound)
-                        .accessibilityLabel("Zmniejsz porcje")
 
-                        Text("\(selectedServings)")
-                            .font(.subheadline.weight(.semibold))
-                            .monospacedDigit()
-                            .frame(minWidth: 24)
-
-                        Button {
-                            selectedServings = displayServings + 1
-                        } label: {
-                            Image(systemName: "plus.circle.fill")
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(AppTheme.green)
-                        }
-                        .disabled(displayServings >= ServingPreferences.recipeRange.upperBound)
-                        .accessibilityLabel("Zwiększ porcje")
+                    Button {
+                        displayServings = max(
+                            ServingPreferences.recipeRange.lowerBound,
+                            displayServings - 1
+                        )
+                    } label: {
+                        Image(systemName: "minus.circle.fill")
+                            .font(.title2)
+                            .foregroundStyle(
+                                displayServings <= ServingPreferences.recipeRange.lowerBound
+                                    ? Color.gray : AppTheme.green
+                            )
                     }
-                    .accessibilityElement(children: .contain)
-                    .accessibilityIdentifier("servingsStepper")
-                    .accessibilityValue("\(displayServings)")
+                    .disabled(displayServings <= ServingPreferences.recipeRange.lowerBound)
+                    .buttonStyle(.borderless)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityLabel("Zmniejsz porcje")
+
+                    Text("\(displayServings)")
+                        .font(.headline)
+                        .monospacedDigit()
+                        .frame(width: 25)
+                        .contentTransition(.numericText())
+                        .animation(
+                            reduceMotion ? nil : .snappy(duration: 0.2),
+                            value: displayServings
+                        )
+
+                    Button {
+                        displayServings = min(
+                            ServingPreferences.recipeRange.upperBound,
+                            displayServings + 1
+                        )
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.title2)
+                            .foregroundStyle(
+                                displayServings >= ServingPreferences.recipeRange.upperBound
+                                    ? Color.gray : AppTheme.green
+                            )
+                    }
+                    .disabled(displayServings >= ServingPreferences.recipeRange.upperBound)
+                    .buttonStyle(.borderless)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityLabel("Zwiększ porcje")
                 }
             }
             Section {
