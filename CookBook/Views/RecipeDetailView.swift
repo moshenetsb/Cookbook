@@ -70,17 +70,33 @@ struct RecipeDetailView: View {
                     Text("Porcje")
                         .font(.subheadline)
                     Spacer()
-                    Stepper {
+                    HStack(spacing: 16) {
+                        Button {
+                            selectedServings = displayServings - 1
+                        } label: {
+                            Image(systemName: "minus")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(AppTheme.green)
+                        }
+                        .disabled(displayServings <= ServingPreferences.recipeRange.lowerBound)
+                        .accessibilityLabel("Zmniejsz porcje")
+
                         Text("\(displayServings)")
                             .font(.subheadline.weight(.semibold))
                             .monospacedDigit()
-                    } onIncrement: {
-                        selectedServings = displayServings + 1
-                    } onDecrement: {
-                        selectedServings = displayServings - 1
+                            .frame(minWidth: 24)
+
+                        Button {
+                            selectedServings = displayServings + 1
+                        } label: {
+                            Image(systemName: "plus")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(AppTheme.green)
+                        }
+                        .disabled(displayServings >= ServingPreferences.recipeRange.upperBound)
+                        .accessibilityLabel("Zwiększ porcje")
                     }
-                    .labelsHidden()
-                    .disabled(displayServings < ServingPreferences.recipeRange.lowerBound)
+                    .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("servingsStepper")
                     .accessibilityValue("\(displayServings)")
                 }
