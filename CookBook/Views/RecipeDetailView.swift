@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct RecipeDetailView: View {
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query private var recipes: [Recipe]
     @AppStorage("defaultServings") private var defaultServings = 1
@@ -9,13 +10,32 @@ struct RecipeDetailView: View {
     @State private var checkedIngredients: Set<UUID> = []
     @State private var selectedMedia: MediaKind?
     @State private var displayServings = 1
+    @State private var errorMessage: String?
 
     var body: some View {
         Group {
             if let recipe = recipes.first(where: { $0.id == recipeID }) {
                 details(recipe)
                     .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) { FavoriteButton(recipe: recipe) }
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button {
+                                do {
+                                    try withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                                        try RecipePersistence.toggleFavorite(recipe, in: modelContext)
+                                    }
+                                } catch {
+                                    errorMessage = error.localizedDescription
+                                }
+                            } label: {
+                                Image(systemName: recipe.isFavorite ? "heart.fill" : "heart")
+                                    .contentTransition(.symbolEffect(.replace))
+                            }
+                            .accessibilityLabel(recipe.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych")
+                            .accessibilityValue(recipe.isFavorite ? "Ulubiony" : "Nieulubiony")
+                            .accessibilityHint(recipe.title)
+                            .accessibilityIdentifier("favorite-\(recipe.id.uuidString)")
+                            .tint(recipe.isFavorite ? .pink : .gray)
+                        }
                     }
                     .sheet(item: $selectedMedia) { kind in
                         MediaPlayerView(kind: kind, attachment: kind == .video ? recipe.video : recipe.audio)
@@ -27,6 +47,14 @@ struct RecipeDetailView: View {
         .navigationTitle("Przepis")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+        .alert("Nie udało się zapisać zmian", isPresented: Binding(
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) { errorMessage = nil }
+        } message: {
+            Text(errorMessage ?? "Spróbuj ponownie")
+        }
         .onAppear {
             displayServings = ServingPreferences.normalizedDefault(defaultServings)
         }
