@@ -74,14 +74,14 @@ struct RecipeDetailView: View {
                         Button {
                             selectedServings = displayServings - 1
                         } label: {
-                            Image(systemName: "minus")
+                            Image(systemName: "minus.circle.fill")
                                 .font(.subheadline.weight(.bold))
                                 .foregroundStyle(AppTheme.green)
                         }
                         .disabled(displayServings <= ServingPreferences.recipeRange.lowerBound)
                         .accessibilityLabel("Zmniejsz porcje")
 
-                        Text("\(displayServings)")
+                        Text("\(selectedServings)")
                             .font(.subheadline.weight(.semibold))
                             .monospacedDigit()
                             .frame(minWidth: 24)
@@ -89,7 +89,7 @@ struct RecipeDetailView: View {
                         Button {
                             selectedServings = displayServings + 1
                         } label: {
-                            Image(systemName: "plus")
+                            Image(systemName: "plus.circle.fill")
                                 .font(.subheadline.weight(.bold))
                                 .foregroundStyle(AppTheme.green)
                         }
