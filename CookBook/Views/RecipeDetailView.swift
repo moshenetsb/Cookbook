@@ -66,13 +66,24 @@ struct RecipeDetailView: View {
                     metadata("\(displayServings)", caption: "PORCJE", symbol: "person.2")
                 }
                 .padding(.vertical, 4)
-                Stepper("Porcje: \(displayServings)", value: Binding(
-                    get: { displayServings },
-                    set: { selectedServings = $0 }
-                ), in: ServingPreferences.recipeRange)
-                    .font(.subheadline)
+                HStack {
+                    Text("Porcje")
+                        .font(.subheadline)
+                    Spacer()
+                    Stepper {
+                        Text("\(displayServings)")
+                            .font(.subheadline.weight(.semibold))
+                            .monospacedDigit()
+                    } onIncrement: {
+                        selectedServings = displayServings + 1
+                    } onDecrement: {
+                        selectedServings = displayServings - 1
+                    }
+                    .labelsHidden()
+                    .disabled(displayServings < ServingPreferences.recipeRange.lowerBound)
                     .accessibilityIdentifier("servingsStepper")
                     .accessibilityValue("\(displayServings)")
+                }
             }
             Section {
                 HStack(spacing: 10) {
