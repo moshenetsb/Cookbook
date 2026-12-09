@@ -55,7 +55,7 @@ struct RecipeDetailView: View {
                         }
                     }
                     .sheet(item: $selectedMedia) { kind in
-                        MediaPlayerView(kind: kind, attachment: kind == .video ? recipe.video : recipe.audio)
+                        MediaPlayerView(kind: kind, attachment: BundledRecipeMedia.attachment(for: kind))
                     }
                     .sheet(isPresented: $isEditing) {
                         RecipeFormView(recipe: recipe)
