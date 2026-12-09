@@ -163,33 +163,39 @@ struct RecipeDetailView: View {
                     .accessibilityLabel("Zwiększ porcje")
                 }
             }
-            Section {
-                HStack(spacing: 10) {
-                    Button {
-                        selectedMedia = .video
-                    } label: {
-                        Label("Obejrzyj film", systemImage: "play")
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.85)
-                    }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .frame(maxWidth: .infinity)
-                    .disabled(recipe.video == nil)
+            if recipe.video != nil || recipe.audio != nil {
+                Section {
+                    HStack(spacing: 10) {
+                        if recipe.video != nil {
+                            Button {
+                                selectedMedia = .video
+                            } label: {
+                                Label("Obejrzyj film", systemImage: "play")
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
+                            }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .frame(maxWidth: .infinity)
+                            .accessibilityIdentifier("detail-video-\(recipe.id.uuidString)")
+                        }
 
-                    Button {
-                        selectedMedia = .audio
-                    } label: {
-                        Label("Instrukcja audio", systemImage: "waveform")
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.85)
+                        if recipe.audio != nil {
+                            Button {
+                                selectedMedia = .audio
+                            } label: {
+                                Label("Instrukcja audio", systemImage: "waveform")
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
+                            }
+                            .buttonStyle(PrimaryButtonStyle(fillColor: AppTheme.mint, foregroundColor: AppTheme.green))
+                            .frame(maxWidth: .infinity)
+                            .accessibilityIdentifier("detail-audio-\(recipe.id.uuidString)")
+                        }
                     }
-                    .buttonStyle(PrimaryButtonStyle(fillColor: AppTheme.mint, foregroundColor: AppTheme.green))
-                    .frame(maxWidth: .infinity)
-                    .disabled(recipe.audio == nil)
+                    .listRowInsets(EdgeInsets())
                 }
-                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             }
-            .listRowBackground(Color.clear)
             Section {
                 ForEach(recipe.ingredients.sorted { $0.order < $1.order }) { ingredient in
                     IngredientCheckRow(
