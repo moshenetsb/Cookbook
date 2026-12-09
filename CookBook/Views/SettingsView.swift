@@ -38,13 +38,13 @@ struct SettingsView: View {
                             Spacer()
 
                             Button {
-                                defaultServings = max(1, defaultServings - 1)
+                                defaultServings = max(ServingPreferences.recipeRange.lowerBound, defaultServings - 1)
                             } label: {
                                 Image(systemName: "minus.circle.fill")
                                     .font(.title2)
-                                    .foregroundStyle(defaultServings <= 1 ? Color.gray : AppTheme.green)
+                                    .foregroundStyle(defaultServings <= ServingPreferences.recipeRange.lowerBound ? Color.gray : AppTheme.green)
                             }
-                            .disabled(defaultServings <= 1)
+                            .disabled(defaultServings <= ServingPreferences.recipeRange.lowerBound)
                             .buttonStyle(.borderless)
                             .frame(minWidth: 44, minHeight: 44)
                             .accessibilityIdentifier("decreaseDefaultServings")
@@ -59,13 +59,13 @@ struct SettingsView: View {
                                 .accessibilityIdentifier("defaultServingsValue")
 
                             Button {
-                                defaultServings = min(12, defaultServings + 1)
+                                defaultServings = min(ServingPreferences.recipeRange.upperBound, defaultServings + 1)
                             } label: {
                                 Image(systemName: "plus.circle.fill")
                                     .font(.title2)
-                                    .foregroundStyle(defaultServings >= 12 ? Color.gray : AppTheme.green)
+                                    .foregroundStyle(defaultServings >= ServingPreferences.recipeRange.upperBound ? Color.gray : AppTheme.green)
                             }
-                            .disabled(defaultServings >= 12)
+                            .disabled(defaultServings >= ServingPreferences.recipeRange.upperBound)
                             .buttonStyle(.borderless)
                             .frame(minWidth: 44, minHeight: 44)
                             .accessibilityIdentifier("increaseDefaultServings")

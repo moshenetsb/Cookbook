@@ -12,6 +12,7 @@ struct RecipeDetailView: View {
     @State private var displayServings = 1
     @State private var errorMessage: String?
     @State private var isEditing = false
+    @State private var isCooking = false
 
     var body: some View {
         Group {
@@ -52,6 +53,9 @@ struct RecipeDetailView: View {
                     }
                     .sheet(isPresented: $isEditing) {
                         RecipeFormView(recipe: recipe)
+                    }
+                    .navigationDestination(isPresented: $isCooking) {
+                        CookingView(recipeID: recipe.id, servings: displayServings)
                     }
             } else {
                 ContentUnavailableView("Przepis został usunięty", systemImage: "book.closed")
@@ -155,16 +159,27 @@ struct RecipeDetailView: View {
             }
             Section {
                 HStack(spacing: 10) {
-                    Button { selectedMedia = .video } label: {
-                        Label("Obejrzyj film", systemImage: "play").font(.caption.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 46)
-                            .foregroundStyle(.white).background(AppTheme.green, in: RoundedRectangle(cornerRadius: 12))
+                    Button {
+                        selectedMedia = .video
+                    } label: {
+                        Label("Obejrzyj film", systemImage: "play")
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                     }
-                    Button { selectedMedia = .audio } label: {
-                        Label("Instrukcja audio", systemImage: "waveform").font(.caption.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 46)
-                            .foregroundStyle(AppTheme.green).background(AppTheme.mint, in: RoundedRectangle(cornerRadius: 12))
+                    .buttonStyle(PrimaryButtonStyle())
+                    .frame(maxWidth: .infinity)
+                    .disabled(recipe.video == nil)
+
+                    Button {
+                        selectedMedia = .audio
+                    } label: {
+                        Label("Instrukcja audio", systemImage: "waveform")
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                     }
+                    .buttonStyle(PrimaryButtonStyle(fillColor: AppTheme.mint, foregroundColor: AppTheme.green))
+                    .frame(maxWidth: .infinity)
+                    .disabled(recipe.audio == nil)
                 }
                 .buttonStyle(.plain)
                 .listRowInsets(EdgeInsets())
@@ -181,14 +196,14 @@ struct RecipeDetailView: View {
                 HStack { Text("Składniki"); Spacer(); Text("\(recipe.ingredients.count) składników") }
             }
             Section {
-                NavigationLink {
-                    CookingView(recipeID: recipe.id, servings: displayServings)
-                } label: {
-                    Text("Rozpocznij gotowanie").frame(maxWidth: .infinity, minHeight: 46)
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                Button("Rozpocznij gotowanie") {
+                    isCooking = true
                 }
-                .listRowBackground(AppTheme.green)
+                .buttonStyle(PrimaryButtonStyle())
+                .listRowInsets(EdgeInsets())
             }
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
