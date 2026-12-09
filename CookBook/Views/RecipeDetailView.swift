@@ -88,7 +88,7 @@ struct RecipeDetailView: View {
         let video = mediaAttachment(for: .video, recipe: recipe)
         let audio = mediaAttachment(for: .audio, recipe: recipe)
 
-        List {
+        return List {
             Section {
                 RecipePhoto(recipe: recipe)
                     .frame(height: 228)
