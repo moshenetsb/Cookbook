@@ -13,8 +13,6 @@ struct SearchView: View {
         NavigationStack {
             List {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Wpisz składnik, nazwę potrawy lub danie")
-                        .font(.subheadline).foregroundStyle(AppTheme.muted)
                     SearchField(text: $query)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
