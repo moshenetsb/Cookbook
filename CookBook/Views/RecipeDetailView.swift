@@ -55,7 +55,7 @@ struct RecipeDetailView: View {
                         }
                     }
                     .sheet(item: $selectedMedia) { kind in
-                        MediaPlayerView(kind: kind, attachment: BundledRecipeMedia.attachment(for: kind))
+                        MediaPlayerView(kind: kind, attachment: mediaAttachment(for: kind, recipe: recipe))
                     }
                     .sheet(isPresented: $isEditing) {
                         RecipeFormView(recipe: recipe)
@@ -85,6 +85,9 @@ struct RecipeDetailView: View {
     }
 
     private func details(_ recipe: Recipe) -> some View {
+        let video = mediaAttachment(for: .video, recipe: recipe)
+        let audio = mediaAttachment(for: .audio, recipe: recipe)
+
         List {
             Section {
                 RecipePhoto(recipe: recipe)
@@ -163,10 +166,10 @@ struct RecipeDetailView: View {
                     .accessibilityLabel("Zwiększ porcje")
                 }
             }
-            if recipe.video != nil || recipe.audio != nil {
+            if video != nil || audio != nil {
                 Section {
                     HStack(spacing: 10) {
-                        if recipe.video != nil {
+                        if video != nil {
                             Button {
                                 selectedMedia = .video
                             } label: {
@@ -179,7 +182,7 @@ struct RecipeDetailView: View {
                             .accessibilityIdentifier("detail-video-\(recipe.id.uuidString)")
                         }
 
-                        if recipe.audio != nil {
+                        if audio != nil {
                             Button {
                                 selectedMedia = .audio
                             } label: {
@@ -210,6 +213,15 @@ struct RecipeDetailView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(AppTheme.background)
+    }
+
+    private func mediaAttachment(for kind: MediaKind, recipe: Recipe) -> MediaAttachment? {
+        switch kind {
+        case .video:
+            recipe.video ?? BundledRecipeMedia.attachment(for: kind)
+        case .audio:
+            recipe.audio ?? BundledRecipeMedia.attachment(for: kind)
+        }
     }
 
     private func metadata(_ title: String, caption: String, symbol: String) -> some View {
