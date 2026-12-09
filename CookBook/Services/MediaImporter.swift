@@ -18,7 +18,6 @@ enum MediaImportError: LocalizedError {
 }
 
 enum MediaImporter {
-    // Plik musi przetrwać restart aplikacji razem z rekordem SwiftData.
     nonisolated static func copyToLibrary(_ source: URL, kind: MediaKind) throws -> MediaAttachment {
         let hasAccess = source.startAccessingSecurityScopedResource()
         defer { if hasAccess { source.stopAccessingSecurityScopedResource() } }
@@ -44,7 +43,6 @@ enum MediaImporter {
             .appendingPathComponent("CookBookMedia", isDirectory: true)
     }
 
-    // Zapis samej nazwy pozwala odnaleźć plik także po zmianie ścieżki kontenera iOS.
     nonisolated static func storedPath(for url: URL) -> String {
         if let resourceRoot = Bundle.main.resourceURL,
            url.deletingLastPathComponent().standardizedFileURL == resourceRoot.standardizedFileURL {
@@ -63,12 +61,11 @@ enum MediaImporter {
             guard !name.isEmpty, !name.contains("/"), name != ".", name != ".." else { return nil }
             return Bundle.main.url(forResource: name, withExtension: nil)
         }
-        if path.hasPrefix("/") { return URL(fileURLWithPath: path) } // starsza baza
+        if path.hasPrefix("/") { return URL(fileURLWithPath: path) }
         guard !path.isEmpty, !path.contains("/"), path != ".", path != ".." else { return nil }
         return try? libraryDirectory().appendingPathComponent(path)
     }
 
-    /// Usuwa wyłącznie własne, nieużywane kopie po zapisie lub zamknięciu formularza.
     nonisolated static func removeUnused(_ urls: [URL], keeping retained: Set<URL>) {
         guard let library = try? libraryDirectory() else { return }
         for url in urls where !retained.contains(url) {

@@ -12,11 +12,18 @@ struct RecipeDetailView: View {
     @State private var displayServings = 1
     @State private var errorMessage: String?
     @State private var isEditing = false
+    @State private var isCooking = false
 
     var body: some View {
         Group {
             if let recipe = recipes.first(where: { $0.id == recipeID }) {
                 details(recipe)
+                    .safeAreaInset(edge: .bottom) {
+                        Button("Rozpocznij gotowanie") { isCooking = true }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .padding()
+                            .background(AppTheme.background)
+                    }
                     .toolbar {
                         ToolbarItemGroup(placement: .topBarTrailing) {
                             Button {
@@ -52,6 +59,9 @@ struct RecipeDetailView: View {
                     }
                     .sheet(isPresented: $isEditing) {
                         RecipeFormView(recipe: recipe)
+                    }
+                    .navigationDestination(isPresented: $isCooking) {
+                        CookingView(recipeID: recipe.id, servings: displayServings)
                     }
             } else {
                 ContentUnavailableView("Przepis został usunięty", systemImage: "book.closed")
@@ -153,23 +163,39 @@ struct RecipeDetailView: View {
                     .accessibilityLabel("Zwiększ porcje")
                 }
             }
-            Section {
-                HStack(spacing: 10) {
-                    Button { selectedMedia = .video } label: {
-                        Label("Obejrzyj film", systemImage: "play").font(.caption.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 46)
-                            .foregroundStyle(.white).background(AppTheme.green, in: RoundedRectangle(cornerRadius: 12))
+            if recipe.video != nil || recipe.audio != nil {
+                Section {
+                    HStack(spacing: 10) {
+                        if recipe.video != nil {
+                            Button {
+                                selectedMedia = .video
+                            } label: {
+                                Label("Obejrzyj film", systemImage: "play")
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
+                            }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .frame(maxWidth: .infinity)
+                            .accessibilityIdentifier("detail-video-\(recipe.id.uuidString)")
+                        }
+
+                        if recipe.audio != nil {
+                            Button {
+                                selectedMedia = .audio
+                            } label: {
+                                Label("Instrukcja audio", systemImage: "waveform")
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
+                            }
+                            .buttonStyle(PrimaryButtonStyle(fillColor: AppTheme.mint, foregroundColor: AppTheme.green))
+                            .frame(maxWidth: .infinity)
+                            .accessibilityIdentifier("detail-audio-\(recipe.id.uuidString)")
+                        }
                     }
-                    Button { selectedMedia = .audio } label: {
-                        Label("Instrukcja audio", systemImage: "waveform").font(.caption.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 46)
-                            .foregroundStyle(AppTheme.green).background(AppTheme.mint, in: RoundedRectangle(cornerRadius: 12))
-                    }
+                    .listRowInsets(EdgeInsets())
                 }
-                .buttonStyle(.plain)
-                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             }
-            .listRowBackground(Color.clear)
             Section {
                 ForEach(recipe.ingredients.sorted { $0.order < $1.order }) { ingredient in
                     IngredientCheckRow(
@@ -179,15 +205,6 @@ struct RecipeDetailView: View {
                 }
             } header: {
                 HStack { Text("Składniki"); Spacer(); Text("\(recipe.ingredients.count) składników") }
-            }
-            Section {
-                NavigationLink {
-                    CookingView(recipeID: recipe.id, servings: displayServings)
-                } label: {
-                    Text("Rozpocznij gotowanie").frame(maxWidth: .infinity, minHeight: 46)
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                }
-                .listRowBackground(AppTheme.green)
             }
         }
         .listStyle(.insetGrouped)

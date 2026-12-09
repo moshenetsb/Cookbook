@@ -1,48 +1,47 @@
-# Cookbook
+# CookBook
 
-Natywna książka kucharska w SwiftUI ze stałym lokalnym zapisem SwiftData.
-Projekt zachowuje konfigurację z main: Xcode 27, deployment target iOS 27.0, iPhone i iPad.
+**CookBook** to natywna aplikacja iOS napisana w **SwiftUI** i **SwiftData**.
+Umożliwia przeglądanie i tworzenie przepisów, zarządzanie składnikami i krokami
+gotowania, filtrowanie wyników oraz zapisywanie ulubionych.
 
-## Stan weryfikacji po audycie 21.11.2026
+Projekt działa na iPhone. Dane są przechowywane lokalnie na urządzeniu;
+nie wymaga serwera ani konta użytkownika.
 
-Wykonano przegląd kodu i kontrole statyczne na Windows. Kompilacja Xcode,
-wykonanie XCTest i wygląd/animacje na iOS **nie zostały jeszcze zweryfikowane**.
-Przygotowano 29 testów logiki i integracji oraz 4 testy interfejsu.
-Sam brak błędów parsera nie oznacza, że kompilacja i testy na iOS zakończą się powodzeniem.
+## Główne funkcje
 
-- [Audyt i lista poprawek](Docs/AUDYT.md)
-- [Struktura i działanie projektu](Docs/STRUKTURA_PROJEKTU.md)
-- [Procedura testów i miejsce na wyniki z Maca](Docs/WERYFIKACJA.md)
-- [Maszynowy raport kontroli statycznej](Docs/static-validation.json)
+- pięć zakładek: Start, Szukaj, Ulubione, Dodaj i Ustawienia,
+- 15 przykładów dodawanych jednorazowo przy pierwszym uruchomieniu,
+- przepis dnia na ekranie Start,
+- wyszukiwanie tekstowe oraz filtry kategorii, diety i czasu przygotowania,
+- sortowanie według nazwy, czasu, daty oraz dostępnych filtrów,
+- dodawanie i edycja przepisów bez utraty ich identyfikatora,
+- składniki wraz z ilością, jednostką i kolejnością,
+- kroki przygotowania z listą kontrolną podczas gotowania,
+- ulubione zsynchronizowane na liście i w ekranie szczegółów,
+- skalowanie ilości składników w zakresie od 1 do 100 bieżących porcji,
+- osobne bazowe porcje przepisu i domyślna preferencja porcji,
+- własne zdjęcie przepisu oraz film i nagranie instruktażowe,
+- kaskadowe usuwanie przepisu wraz z jego składnikami i krokami,
+- obsługa błędu otwarcia magazynu oraz jawny rollback błędnego zapisu,
+- zgodne z ustawieniami systemowymi ograniczenie animacji ruchu.
 
-## Najważniejsze zachowania
+## Technologie i wymagania
 
-- **Porcje:** ustawienie 1–12 określa początkową liczbę porcji w nowym przepisie
-  i po otwarciu szczegółów. W szczegółach można wybrać 1–100 porcji na potrzeby
-  bieżącego gotowania. Ta zmiana nie nadpisuje preferencji ani bazowych ilości w bazie.
-  Edycja przepisu pokazuje jego własną bazową liczbę porcji.
-- **Ulubione:** serce działa na liście i w szczegółach; zapis jest jawny, a przy
-  błędzie stan jest cofany. Animacja uwzględnia ustawienie systemowe Ogranicz ruch.
-- **Edycja i usuwanie:** przeciągnij wiersz w prawo. Usuwanie wymaga potwierdzenia.
-  Edycja zachowuje tożsamość przepisu, datę utworzenia i polubienie.
-- **Dane startowe:** 15 przykładowych przepisów dodaje się raz. Usunięcie całej
-  książki nie powoduje odtworzenia przykładów przy kolejnym starcie.
-- **Multimedia:** wybór własnego zdjęcia i załączników jest dostępny.
-  Do Wrapa z kurczakiem dołączono film i poprawne nagranie WAV użytkownika.
-  Oba pliki są dostępne offline. Szczegóły: [Multimedia](Docs/MULTIMEDIA.md).
+- Swift, SwiftUI i SwiftData,
+- Xcode 27 lub zgodne nowsze wydanie,
+- macOS z obsługiwanym symulatorem iOS do uruchomienia i testów,
+- brak zewnętrznych zależności i bibliotek instalowanych przez menedżera pakietów.
 
-Do końcowego zaliczenia pozostaje uruchomienie na urządzeniu iOS, udokumentowanie
-wyników testów oraz sprawdzenie odtwarzania dołączonego filmu i audio.
-
-## Pochodzenie
-
-Baza robocza Main: `moshenetsb/Cookbook`.
-Kontekst porównania: [scalenie SwiftData](https://github.com/moshenetsb/Cookbook/commit/25e1b3faa478107ca0e612b5994bc161e2fc8b11)
-oraz [wcześniejsza integracja interfejsu](https://github.com/moshenetsb/Cookbook/commit/a52c75570b559d15fba37181c06e445f7b92a3f0).
+Projekt nie używa iCloud ani synchronizacji z zewnętrzną bazą danych.
 
 ## Schemat bazy danych
 
-Dane przepisów są przechowywane lokalnie przez `SwiftData`. Usunięcie przepisu usuwa również powiązane składniki i kroki przygotowania.
+Model danych SwiftData tworzą trzy modele przechowywane:
+`Recipe`, `Ingredient` i `PreparationStep`. Załącznik multimedialny
+`MediaAttachment` nie jest osobną encją; zastępuje względną ścieżkę i nazwę
+pliku posiadane przez przepis obiektem dostępnym w interfejsie użytkownika.
+
+Usunięcie przepisu usuwa kaskadowo wszystkie powiązane składniki i kroki.
 
 ```mermaid
 erDiagram
@@ -59,22 +58,22 @@ erDiagram
         Difficulty difficulty
         Int servings
         String imageName
-        Data imageData
+        Data imageData "opcjonalne, externalStorage"
         Bool isFavorite
         Date createdAt
-        String videoPath
-        String videoFileName
-        String audioPath
-        String audioFileName
+        String videoPath "opcjonalne"
+        String videoFileName "opcjonalne"
+        String audioPath "opcjonalne"
+        String audioFileName "opcjonalne"
     }
 
     INGREDIENT {
         UUID id PK
         String name
-        Double amount
+        Double amount "opcjonalne"
         String unit
         Int order
-        UUID recipe FK
+        UUID recipe FK "opcjonalne po stronie modelu"
     }
 
     PREPARATION_STEP {
@@ -82,6 +81,65 @@ erDiagram
         String title
         String instruction
         Int order
-        UUID recipe FK
+        UUID recipe FK "opcjonalne po stronie modelu"
     }
 ```
+
+### Szczegóły modeli
+
+| Encja                   | Najważniejsze pola i relacje                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `Recipe`                | identyfikator, tytuł, opis, kategoria, dieta, czas, poziom trudności, porcje bazowe, zdjęcie i status ulubionych |
+| `Recipe.ingredients`    | lista składników; relacja `cascade` do `Ingredient.recipe`                                                       |
+| `Recipe.steps`          | lista kroków; relacja `cascade` do `PreparationStep.recipe`                                                      |
+| `Ingredient.amount`     | opcjonalna wartość `Double`; brak wartości oznacza składnik bez liczbowej ilości                                 |
+| `Ingredient.order`      | kolejność składników w ekranie edycji i szczegółach                                                              |
+| `PreparationStep.order` | kolejność kroków przygotowania i gotowania                                                                       |
+
+Podczas edycji formularz przechowuje kopię danych. Zmiana pola nie zapisuje od razu
+modelu. Po przejściu walidacji aplikacja aktualizuje ten sam obiekt `Recipe`, zachowując
+jego identyfikator, datę utworzenia i status ulubionych.
+
+## Przechowywanie i załączniki
+
+- baza SwiftData: lokalny magazyn aplikacji,
+- zdjęcie: nazwa zasobu lub `Data` ze SwiftData z atrybutem `externalStorage`,
+- film i audio: względne identyfikatory typu `bundle:nazwa-pliku` lub nazwa własnego pliku
+  w `Application Support`,
+- preferencje i stan pierwszej inicjalizacji: `UserDefaults`,
+- przepis dnia i jego data: `UserDefaults`,
+- testy UI: osobna baza w pamięci i osobny zestaw `UserDefaults`,
+- testy trwałości: tymczasowy katalog na dysku.
+
+Wbudowany film i nagranie audio są dołączone do przepisu „Wrap z kurczakiem”
+podczas inicjalizacji, jeśli zasób nie był wcześniej dodany i przepis nadal istnieje.
+Migracje nie zastępują własnych załączników użytkownika.
+
+## Struktura katalogów
+
+```text
+CookBook/
+  App/       uruchomienie aplikacji i konfiguracja SwiftData
+  Components wspólne widoki, motyw i kontrolki
+  Core/      filtry, szkic formularza, porcje i reguły logiki
+  Models/    modele SwiftData, encje pomocnicze i dane przykładowe
+  Resources/ zasoby filmu i nagrania
+  Services/  zapis, rollback i import multimediów
+  Views/     ekrany, formularz i odtwarzacz
+CookBookTests/ testy logiki i trwałości
+CookBookUITests/ testy przepływu interfejsu
+Docs/       dokumentacja audytu i weryfikacji
+Scripts/    kontrola statyczna i skrypty testowe
+```
+
+## Testy i dokumentacja
+
+Projekt zawiera testy logiki, testy trwałości SwiftData oraz testy UI.
+Testy interfejsu mogą być uruchamiane z izolowaną bazą w pamięci i osobnymi
+`UserDefaults`, dzięki czemu nie usuwają prywatnych danych użytkownika.
+
+- [Struktura i działanie projektu](Docs/STRUKTURA_PROJEKTU.md)
+- [Audyt i lista poprawek](Docs/AUDYT.md)
+- [Weryfikacja i raporty testów](Docs/WERYFIKACJA.md)
+- [Multimedia](Docs/MULTIMEDIA.md)
+- [Maszynowy raport kontroli statycznej](Docs/static-validation.json)

@@ -35,7 +35,7 @@ struct HomeView: View {
                             FeaturedRecipeCard(recipe: featured)
                         }
                         .buttonStyle(.plain)
-                    } else {
+                    } else if recipes.isEmpty{
                         ContentUnavailableView("Twoja książka jest pusta", systemImage: "book.closed", description: Text("Dodaj pierwszy przepis, aby zobaczyć go tutaj"))
                     }
                     if !quickRecipes.isEmpty {

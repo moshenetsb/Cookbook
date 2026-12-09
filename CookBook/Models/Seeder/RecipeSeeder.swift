@@ -23,15 +23,11 @@ enum RecipeSeeder {
                 throw error
             }
         }
-        // Także istniejąca baza oznacza zakończoną inicjalizację.
-        // Pusta książka po świadomym usunięciu przepisów ma pozostać pusta.
         defaults.set(true, forKey: completionKey)
         try attachWrapVideo(in: modelContext, defaults: defaults)
         try attachWrapAudio(in: modelContext, defaults: defaults)
     }
 
-    // Jednorazowe uzupełnienie również istniejącej bazy. Nie zastępuje własnego filmu
-    // i nie przywraca załącznika, który użytkownik później świadomie usunie.
     private static func attachWrapVideo(in context: ModelContext, defaults: UserDefaults) throws {
         guard !defaults.bool(forKey: wrapVideoKey) else { return }
         guard let url = Bundle.main.url(forResource: "wrap_chicken", withExtension: "mp4") else { return }
@@ -49,7 +45,6 @@ enum RecipeSeeder {
         }
     }
 
-    // Osobny znacznik: wcześniejsze dodanie filmu nie blokuje aktualizacji audio.
     private static func attachWrapAudio(in context: ModelContext, defaults: UserDefaults) throws {
         guard !defaults.bool(forKey: wrapAudioKey) else { return }
         guard let url = Bundle.main.url(forResource: "wrap_chicken", withExtension: "wav") else { return }

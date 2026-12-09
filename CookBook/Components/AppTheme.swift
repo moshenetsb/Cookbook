@@ -13,13 +13,15 @@ enum AppTheme {
 
 struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    var fillColor: Color = AppTheme.green
+    var foregroundColor: Color = .white
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
             .frame(maxWidth: .infinity, minHeight: 46)
-            .foregroundStyle(.white)
-            .background(AppTheme.green.opacity(isEnabled ? 1 : 0.45), in: RoundedRectangle(cornerRadius: 14))
+            .foregroundStyle(foregroundColor)
+            .background(fillColor.opacity(isEnabled ? 1 : 0.45), in: RoundedRectangle(cornerRadius: 14))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
@@ -71,13 +73,5 @@ struct SearchField: View {
         .frame(minHeight: 48)
         .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppTheme.border))
-    }
-}
-
-extension View {
-    func cookbookCard() -> some View {
-        padding(14)
-            .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(AppTheme.border))
     }
 }
