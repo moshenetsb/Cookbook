@@ -18,6 +18,12 @@ struct RecipeDetailView: View {
         Group {
             if let recipe = recipes.first(where: { $0.id == recipeID }) {
                 details(recipe)
+                    .safeAreaInset(edge: .bottom) {
+                        Button("Rozpocznij gotowanie") { isCooking = true }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .padding()
+                            .background(AppTheme.background)
+                    }
                     .toolbar {
                         ToolbarItemGroup(placement: .topBarTrailing) {
                             Button {
@@ -181,7 +187,6 @@ struct RecipeDetailView: View {
                     .frame(maxWidth: .infinity)
                     .disabled(recipe.audio == nil)
                 }
-                .buttonStyle(.plain)
                 .listRowInsets(EdgeInsets())
             }
             .listRowBackground(Color.clear)
@@ -195,15 +200,6 @@ struct RecipeDetailView: View {
             } header: {
                 HStack { Text("Składniki"); Spacer(); Text("\(recipe.ingredients.count) składników") }
             }
-            Section {
-                Button("Rozpocznij gotowanie") {
-                    isCooking = true
-                }
-                .buttonStyle(PrimaryButtonStyle())
-                .listRowInsets(EdgeInsets())
-            }
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
