@@ -18,7 +18,7 @@ enum MediaImportError: LocalizedError {
 }
 
 enum MediaImporter {
-    nonisolated static func copyToLibrary(_ source: URL, kind: MediaKind) throws -> MediaAttachment {
+    nonisolated static func copyToLibrary(_ source: URL, kind: MediaKind, id: UUID = UUID()) throws -> MediaAttachment {
         let hasAccess = source.startAccessingSecurityScopedResource()
         defer { if hasAccess { source.stopAccessingSecurityScopedResource() } }
         let values = try source.resourceValues(forKeys: [.contentTypeKey, .fileSizeKey, .isRegularFileKey])
@@ -31,7 +31,6 @@ enum MediaImporter {
         guard let size = values.fileSize, size > 0, size <= maximumSize else { throw MediaImportError.tooLarge }
         let directory = try libraryDirectory()
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let id = UUID()
         let destination = directory.appendingPathComponent(id.uuidString).appendingPathExtension(source.pathExtension)
         try FileManager.default.copyItem(at: source, to: destination)
         return MediaAttachment(id: id, kind: kind, fileName: source.lastPathComponent, url: destination)

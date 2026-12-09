@@ -255,8 +255,9 @@ struct RecipeFormView: View {
         defaultAttachment: MediaAttachment?
     ) -> some View {
         let visibleAttachment = attachment
-        let isUsingDefault = attachment != nil
+        let isBundledAttachment = attachment != nil
             && attachment?.url.standardizedFileURL == defaultAttachment?.url.standardizedFileURL
+        let isUsingDefault = isBundledAttachment || isSeededVideoCopy(attachment, kind: kind)
         let statusText: String
         let statusSymbol: String
         if isUsingDefault {
@@ -336,6 +337,12 @@ struct RecipeFormView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(kind == .video ? "recipeVideoMedia" : "recipeAudioMedia")
+    }
+
+    private func isSeededVideoCopy(_ attachment: MediaAttachment?, kind: MediaKind) -> Bool {
+        guard kind == .video, let recipe, let attachment else { return false }
+        let seededFileName = "\(recipe.id.uuidString).mp4"
+        return recipe.videoPath == seededFileName && attachment.url.lastPathComponent == seededFileName
     }
 
     private func chooseMedia(_ kind: MediaKind) {

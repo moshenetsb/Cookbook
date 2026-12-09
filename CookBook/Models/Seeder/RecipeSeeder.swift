@@ -6,26 +6,53 @@ enum RecipeSeeder {
     static let wrapVideoKey = "wrapChickenBundledVideoV1"
     static let wrapAudioKey = "wrapChickenBundledAudioV1"
 
-    static func seedIfNeeded(in modelContext: ModelContext, defaults: UserDefaults = .standard) throws {
+    static func seedIfNeeded(
+        in modelContext: ModelContext,
+        defaults: UserDefaults = .standard,
+        copySeededVideo: Bool = true
+    ) throws {
         guard !defaults.bool(forKey: completionKey) else {
             try attachWrapVideo(in: modelContext, defaults: defaults)
             try attachWrapAudio(in: modelContext, defaults: defaults)
             return
         }
         if try modelContext.fetchCount(FetchDescriptor<Recipe>()) == 0 {
-            for recipe in SampleRecipes.make() {
-                modelContext.insert(recipe)
-            }
-            do {
-                try modelContext.save()
-            } catch {
-                modelContext.rollback()
-                throw error
-            }
+            try seedSampleRecipes(in: modelContext, copyVideo: copySeededVideo)
         }
         defaults.set(true, forKey: completionKey)
         try attachWrapVideo(in: modelContext, defaults: defaults)
         try attachWrapAudio(in: modelContext, defaults: defaults)
+    }
+
+    private static func seedSampleRecipes(in context: ModelContext, copyVideo: Bool) throws {
+        guard let bundledVideo = BundledRecipeMedia.attachment(for: .video) else {
+            throw RecipeSeedError.missingBundledVideo
+        }
+
+        let recipes = SampleRecipes.make()
+        var copiedVideoURLs: [URL] = []
+        do {
+            for recipe in recipes {
+                let video: MediaAttachment
+                if copyVideo {
+                    video = try MediaImporter.copyToLibrary(
+                        bundledVideo.url,
+                        kind: .video,
+                        id: recipe.id
+                    )
+                    copiedVideoURLs.append(video.url)
+                } else {
+                    video = bundledVideo
+                }
+                recipe.video = video
+                context.insert(recipe)
+            }
+            try context.save()
+        } catch {
+            context.rollback()
+            MediaImporter.removeUnused(copiedVideoURLs, keeping: [])
+            throw error
+        }
     }
 
     private static func attachWrapVideo(in context: ModelContext, defaults: UserDefaults) throws {
@@ -60,5 +87,13 @@ enum RecipeSeeder {
             context.rollback()
             throw error
         }
+    }
+}
+
+private enum RecipeSeedError: LocalizedError {
+    case missingBundledVideo
+
+    var errorDescription: String? {
+        "Brakuje pliku wrap_chicken.mp4 w pakiecie aplikacji."
     }
 }

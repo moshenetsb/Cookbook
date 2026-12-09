@@ -55,7 +55,11 @@ struct CookBookApp: App {
             let schema = Schema([Ingredient.self, PreparationStep.self, Recipe.self])
             let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: isUITesting)
             let store = try ModelContainer(for: schema, configurations: [configuration])
-            try RecipeSeeder.seedIfNeeded(in: store.mainContext, defaults: defaults)
+            try RecipeSeeder.seedIfNeeded(
+                in: store.mainContext,
+                defaults: defaults,
+                copySeededVideo: !isUITesting
+            )
             defaults.set(ServingPreferences.normalizedDefault(defaults.object(forKey: "defaultServings") as? Int ?? 1),
                          forKey: "defaultServings")
             container = store
