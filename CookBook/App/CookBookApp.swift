@@ -58,7 +58,7 @@ struct CookBookApp: App {
             try RecipeSeeder.seedIfNeeded(
                 in: store.mainContext,
                 defaults: defaults,
-                copySeededVideo: !isUITesting
+                copySeededMedia: !isUITesting
             )
             defaults.set(ServingPreferences.normalizedDefault(defaults.object(forKey: "defaultServings") as? Int ?? 1),
                          forKey: "defaultServings")

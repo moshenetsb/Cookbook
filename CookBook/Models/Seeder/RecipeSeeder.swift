@@ -9,7 +9,7 @@ enum RecipeSeeder {
     static func seedIfNeeded(
         in modelContext: ModelContext,
         defaults: UserDefaults = .standard,
-        copySeededVideo: Bool = true
+        copySeededMedia: Bool = false
     ) throws {
         guard !defaults.bool(forKey: completionKey) else {
             try attachWrapVideo(in: modelContext, defaults: defaults)
@@ -17,40 +17,50 @@ enum RecipeSeeder {
             return
         }
         if try modelContext.fetchCount(FetchDescriptor<Recipe>()) == 0 {
-            try seedSampleRecipes(in: modelContext, copyVideo: copySeededVideo)
+            try seedSampleRecipes(in: modelContext, copyMedia: copySeededMedia)
         }
         defaults.set(true, forKey: completionKey)
         try attachWrapVideo(in: modelContext, defaults: defaults)
         try attachWrapAudio(in: modelContext, defaults: defaults)
     }
 
-    private static func seedSampleRecipes(in context: ModelContext, copyVideo: Bool) throws {
+    private static func seedSampleRecipes(in context: ModelContext, copyMedia: Bool) throws {
         guard let bundledVideo = BundledRecipeMedia.attachment(for: .video) else {
             throw RecipeSeedError.missingBundledVideo
         }
+        guard let bundledAudio = BundledRecipeMedia.attachment(for: .audio) else {
+            throw RecipeSeedError.missingBundledAudio
+        }
 
         let recipes = SampleRecipes.make()
-        var copiedVideoURLs: [URL] = []
+        var copiedMediaURLs: [URL] = []
         do {
             for recipe in recipes {
-                let video: MediaAttachment
-                if copyVideo {
-                    video = try MediaImporter.copyToLibrary(
+                if copyMedia {
+                    let video = try MediaImporter.copyToLibrary(
                         bundledVideo.url,
                         kind: .video,
                         id: recipe.id
                     )
-                    copiedVideoURLs.append(video.url)
+                    copiedMediaURLs.append(video.url)
+                    let audio = try MediaImporter.copyToLibrary(
+                        bundledAudio.url,
+                        kind: .audio,
+                        id: recipe.id
+                    )
+                    copiedMediaURLs.append(audio.url)
+                    recipe.video = video
+                    recipe.audio = audio
                 } else {
-                    video = bundledVideo
+                    recipe.video = bundledVideo
+                    recipe.audio = bundledAudio
                 }
-                recipe.video = video
                 context.insert(recipe)
             }
             try context.save()
         } catch {
             context.rollback()
-            MediaImporter.removeUnused(copiedVideoURLs, keeping: [])
+            MediaImporter.removeUnused(copiedMediaURLs, keeping: [])
             throw error
         }
     }
@@ -92,8 +102,14 @@ enum RecipeSeeder {
 
 private enum RecipeSeedError: LocalizedError {
     case missingBundledVideo
+    case missingBundledAudio
 
     var errorDescription: String? {
-        "Brakuje pliku wrap_chicken.mp4 w pakiecie aplikacji."
+        switch self {
+        case .missingBundledVideo:
+            return "Brakuje pliku wrap_chicken.mp4 w pakiecie aplikacji."
+        case .missingBundledAudio:
+            return "Brakuje pliku wrap_chicken.wav w pakiecie aplikacji."
+        }
     }
 }

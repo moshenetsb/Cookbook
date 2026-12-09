@@ -9,6 +9,8 @@ Aktualizacja 21.11.2026 po audycie.
   przepisów. Kopie trafiają do `Application Support/CookBookMedia`; ścieżki w bazie
   są względne, więc nie zależą od zmiennej ścieżki kontenera iOS. Zajmuje to ok. 96 MB
   przy rozmiarze filmu 6,4 MB.
+- Tak samo seeder kopiuje audio osobno do każdego przykładowego przepisu. Przy pliku
+  WAV o rozmiarze ok. 2,1 MB zajmuje to dodatkowo ok. 30 MB.
 - W istniejącej bazie dotychczasowa migracja nadal przypina film tylko do przykładowego
   „Wrapa z kurczakiem”. Nie odtwarza usuniętego przepisu, nie zastępuje własnego
   załącznika i nie przywraca filmu po późniejszym usunięciu.
