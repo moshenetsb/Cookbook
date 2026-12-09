@@ -5,12 +5,13 @@ struct SearchView: View {
     @Query(sort: \Recipe.createdAt, order: .reverse) private var recipes: [Recipe]
     @Binding var filter: RecipeFilter
     @Binding var query: String
+    @Binding var path: [UUID]
     @State private var showsFilters = false
 
     private var results: [Recipe] { filter.apply(to: recipes, query: query) }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 VStack(alignment: .leading, spacing: 12) {
                     SearchField(text: $query)
@@ -57,6 +58,9 @@ struct SearchView: View {
             .scrollContentBackground(.hidden)
             .background(AppTheme.background)
             .navigationTitle("Szukaj przepisów")
+            .navigationDestination(for: UUID.self) { recipeID in
+                RecipeDetailView(recipeID: recipeID)
+            }
             .sheet(isPresented: $showsFilters) { FilterSheet(filter: $filter, query: query) }
             .scrollDismissesKeyboard(.interactively)
         }

@@ -218,9 +218,9 @@ struct RecipeDetailView: View {
     private func mediaAttachment(for kind: MediaKind, recipe: Recipe) -> MediaAttachment? {
         switch kind {
         case .video:
-            recipe.video ?? BundledRecipeMedia.attachment(for: kind)
+            return recipe.video
         case .audio:
-            recipe.audio ?? BundledRecipeMedia.attachment(for: kind)
+            return recipe.audio
         }
     }
 

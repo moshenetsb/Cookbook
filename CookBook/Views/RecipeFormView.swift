@@ -235,33 +235,58 @@ struct RecipeFormView: View {
 
     private var mediaSection: some View {
         Section("Multimedia (opcjonalne)") {
-            mediaAttachmentCard(kind: .video, attachment: draft.video)
-            mediaAttachmentCard(kind: .audio, attachment: draft.audio)
+            mediaAttachmentCard(
+                kind: .video,
+                attachment: draft.video,
+                defaultAttachment: BundledRecipeMedia.attachment(for: .video)
+            )
+            mediaAttachmentCard(
+                kind: .audio,
+                attachment: draft.audio,
+                defaultAttachment: BundledRecipeMedia.attachment(for: .audio)
+            )
             if isImporting { ProgressView("Wczytywanie pliku...") }
         }
     }
 
-    private func mediaAttachmentCard(kind: MediaKind, attachment: MediaAttachment?) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+    private func mediaAttachmentCard(
+        kind: MediaKind,
+        attachment: MediaAttachment?,
+        defaultAttachment: MediaAttachment?
+    ) -> some View {
+        let visibleAttachment = attachment
+        let isUsingDefault = attachment != nil
+            && attachment?.url.standardizedFileURL == defaultAttachment?.url.standardizedFileURL
+        let statusText: String
+        let statusSymbol: String
+        if isUsingDefault {
+            statusText = "Materiał domyślny"
+            statusSymbol = "shippingbox.fill"
+        } else if attachment != nil {
+            statusText = "Własny plik dołączony"
+            statusSymbol = "checkmark.circle.fill"
+        } else {
+            statusText = "Nie dodano pliku"
+            statusSymbol = "minus.circle"
+        }
+
+        return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 Image(systemName: kind.symbol)
                     .font(.title3)
-                    .foregroundStyle(attachment == nil ? AppTheme.muted : AppTheme.green)
+                    .foregroundStyle(visibleAttachment == nil ? AppTheme.muted : AppTheme.green)
                     .frame(width: 44, height: 44)
                     .background(
-                        attachment == nil ? AppTheme.surface : AppTheme.mint,
+                        visibleAttachment == nil ? AppTheme.surface : AppTheme.mint,
                         in: RoundedRectangle(cornerRadius: 12)
                     )
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(kind == .video ? "Film" : "Audio")
                         .font(.subheadline.weight(.semibold))
-                    Label(
-                        attachment == nil ? "Nie dodano pliku" : "Plik dołączony",
-                        systemImage: attachment == nil ? "minus.circle" : "checkmark.circle.fill"
-                    )
+                    Label(statusText, systemImage: statusSymbol)
                     .font(.caption)
-                    .foregroundStyle(attachment == nil ? AppTheme.muted : AppTheme.green)
+                    .foregroundStyle(visibleAttachment == nil ? AppTheme.muted : AppTheme.green)
                 }
 
                 Spacer(minLength: 4)
@@ -274,13 +299,20 @@ struct RecipeFormView: View {
                 .disabled(isBusy)
             }
 
-            if let attachment {
-                Text(attachment.fileName)
+            if let visibleAttachment {
+                Text(visibleAttachment.fileName)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                     .accessibilityIdentifier(kind == .video ? "recipeVideoFileName" : "recipeAudioFileName")
+                if isUsingDefault {
+                    Text("Domyślny plik z pakietu aplikacji.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
 
+            if attachment != nil {
                 Button("Usuń załącznik", systemImage: "trash", role: .destructive) {
                     if kind == .video {
                         draft.video = nil
@@ -295,12 +327,12 @@ struct RecipeFormView: View {
         }
         .padding(12)
         .background(
-            attachment == nil ? AppTheme.surface : AppTheme.mint.opacity(0.45),
+            visibleAttachment == nil ? AppTheme.surface : AppTheme.mint.opacity(0.45),
             in: RoundedRectangle(cornerRadius: 16)
         )
         .overlay {
             RoundedRectangle(cornerRadius: 16)
-                .stroke(attachment == nil ? AppTheme.border : AppTheme.green.opacity(0.4), lineWidth: 1)
+                .stroke(visibleAttachment == nil ? AppTheme.border : AppTheme.green.opacity(0.4), lineWidth: 1)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(kind == .video ? "recipeVideoMedia" : "recipeAudioMedia")

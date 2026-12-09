@@ -1,7 +1,6 @@
 import Foundation
 
-// Wspólne materiały demonstracyjne dla każdego przepisu, także nowego i z dawnej bazy.
-// Wybór pliku do odtwarzania nie zależy od migracji ani zapisanych załączników.
+
 enum BundledRecipeMedia {
     nonisolated static func attachment(for kind: MediaKind, bundle: Bundle = .main) -> MediaAttachment? {
         let ext = kind == .video ? "mp4" : "wav"
