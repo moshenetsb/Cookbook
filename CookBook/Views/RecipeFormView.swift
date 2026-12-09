@@ -235,29 +235,75 @@ struct RecipeFormView: View {
 
     private var mediaSection: some View {
         Section("Multimedia (opcjonalne)") {
-            HStack {
-                Button("Dodaj film", systemImage: "play.rectangle") { chooseMedia(.video) }
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                Button("Dodaj audio", systemImage: "waveform") { chooseMedia(.audio) }
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .buttonStyle(.borderless).font(.subheadline).disabled(isBusy)
+            mediaAttachmentCard(kind: .video, attachment: draft.video)
+            mediaAttachmentCard(kind: .audio, attachment: draft.audio)
             if isImporting { ProgressView("Wczytywanie pliku...") }
-            if let video = draft.video { attachmentRow(video) { draft.video = nil } }
-            if let audio = draft.audio { attachmentRow(audio) { draft.audio = nil } }
-            if draft.video == nil && draft.audio == nil {
-                Text("Nie dodano żadnych plików").font(.caption).foregroundStyle(.secondary)
-            }
         }
     }
 
-    private func attachmentRow(_ attachment: MediaAttachment, remove: @escaping () -> Void) -> some View {
-        HStack {
-            Label(attachment.fileName, systemImage: attachment.kind.symbol).font(.caption).lineLimit(2)
-            Spacer()
-            Button("Usuń załącznik", systemImage: "xmark.circle", role: .destructive, action: remove)
-                .labelStyle(.iconOnly).buttonStyle(.borderless).frame(minWidth: 44, minHeight: 44)
+    private func mediaAttachmentCard(kind: MediaKind, attachment: MediaAttachment?) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                Image(systemName: kind.symbol)
+                    .font(.title3)
+                    .foregroundStyle(attachment == nil ? AppTheme.muted : AppTheme.green)
+                    .frame(width: 44, height: 44)
+                    .background(
+                        attachment == nil ? AppTheme.surface : AppTheme.mint,
+                        in: RoundedRectangle(cornerRadius: 12)
+                    )
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(kind == .video ? "Film" : "Audio")
+                        .font(.subheadline.weight(.semibold))
+                    Label(
+                        attachment == nil ? "Nie dodano pliku" : "Plik dołączony",
+                        systemImage: attachment == nil ? "minus.circle" : "checkmark.circle.fill"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(attachment == nil ? AppTheme.muted : AppTheme.green)
+                }
+
+                Spacer(minLength: 4)
+
+                Button(attachment == nil ? "Dodaj" : "Zmień") {
+                    chooseMedia(kind)
+                }
+                .buttonStyle(.bordered)
+                .tint(AppTheme.green)
+                .disabled(isBusy)
+            }
+
+            if let attachment {
+                Text(attachment.fileName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .accessibilityIdentifier(kind == .video ? "recipeVideoFileName" : "recipeAudioFileName")
+
+                Button("Usuń załącznik", systemImage: "trash", role: .destructive) {
+                    if kind == .video {
+                        draft.video = nil
+                    } else {
+                        draft.audio = nil
+                    }
+                }
+                .font(.caption)
+                .buttonStyle(.borderless)
+                .disabled(isBusy)
+            }
         }
+        .padding(12)
+        .background(
+            attachment == nil ? AppTheme.surface : AppTheme.mint.opacity(0.45),
+            in: RoundedRectangle(cornerRadius: 16)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(attachment == nil ? AppTheme.border : AppTheme.green.opacity(0.4), lineWidth: 1)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(kind == .video ? "recipeVideoMedia" : "recipeAudioMedia")
     }
 
     private func chooseMedia(_ kind: MediaKind) {
