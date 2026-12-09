@@ -9,6 +9,7 @@ struct ContentView: View {
     @State private var selectedTab: AppTab = .home
     @State private var searchFilter = RecipeFilter()
     @State private var searchQuery = ""
+    @State private var searchPath: [UUID] = []
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -23,7 +24,7 @@ struct ContentView: View {
             .tabItem { Label("Start", systemImage: "house") }
             .tag(AppTab.home)
 
-            SearchView(filter: $searchFilter, query: $searchQuery)
+            SearchView(filter: $searchFilter, query: $searchQuery, path: $searchPath)
                 .tabItem { Label("Szukaj", systemImage: "magnifyingglass") }
                 .tag(AppTab.search)
 
@@ -31,9 +32,10 @@ struct ContentView: View {
                 .tabItem { Label("Ulubione", systemImage: "heart") }
                 .tag(AppTab.favorites)
 
-            RecipeFormView(onSaved: { _ in
+            RecipeFormView(onSaved: { recipe in
                 searchFilter = RecipeFilter(sort: .newest)
                 searchQuery = ""
+                searchPath = [recipe.id]
                 selectedTab = .search
             })
                 .tabItem { Label("Dodaj", systemImage: "plus.circle") }

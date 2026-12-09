@@ -5,11 +5,15 @@ Aktualizacja 21.11.2026 po audycie.
 - Film użytkownika `Cooking_chicken_tortilla_wrap_57b89e75.mp4` skopiowano bez
   modyfikacji do `CookBook/Resources/wrap_chicken.mp4` (6 400 753 bajty).
 - Zsynchronizowana grupa CookBook obejmuje ten zasób w aplikacji. Nie wymaga internetu.
-- Przy pierwszym uruchomieniu tej wersji seeder przypina film do przykładowego
-  „Wrapa z kurczakiem”, także w istniejącej bazie. Nie odtwarza usuniętego przepisu,
-  nie zastępuje własnego załącznika i nie przywraca filmu po późniejszym usunięciu.
-- Ścieżka w bazie: `bundle:wrap_chicken.mp4`. Jest rozwiązywana względem aktualnego
-  pakietu aplikacji, dzięki czemu nie zależy od zmiennej ścieżki kontenera iOS.
+- Przy tworzeniu nowej bazy seeder kopiuje film osobno do każdego z 15 przykładowych
+  przepisów. Kopie trafiają do `Application Support/CookBookMedia`; ścieżki w bazie
+  są względne, więc nie zależą od zmiennej ścieżki kontenera iOS. Zajmuje to ok. 96 MB
+  przy rozmiarze filmu 6,4 MB.
+- Tak samo seeder kopiuje audio osobno do każdego przykładowego przepisu. Przy pliku
+  WAV o rozmiarze ok. 2,1 MB zajmuje to dodatkowo ok. 30 MB.
+- W istniejącej bazie dotychczasowa migracja nadal przypina film tylko do przykładowego
+  „Wrapa z kurczakiem”. Nie odtwarza usuniętego przepisu, nie zastępuje własnego
+  załącznika i nie przywraca filmu po późniejszym usunięciu.
 - Otwórz przepis i dotknij **Obejrzyj film**.
 
 ## Audio dodane

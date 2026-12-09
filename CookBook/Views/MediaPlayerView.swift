@@ -9,6 +9,7 @@ struct MediaPlayerView: View {
     let attachment: MediaAttachment?
     @State private var videoPlayer: AVPlayer?
     @State private var errorMessage: String?
+    @State private var sessionID: UUID?
 
     var body: some View {
         NavigationStack {
@@ -18,6 +19,7 @@ struct MediaPlayerView: View {
                 } else if let attachment {
                     if kind == .video {
                         VideoPlayer(player: videoPlayer).frame(minHeight: 240).padding()
+                            .accessibilityIdentifier(videoPlayer == nil ? "videoLoading" : "videoPlayer")
                     } else {
                         AudioPlayerView(attachment: attachment)
                     }
@@ -35,26 +37,41 @@ struct MediaPlayerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Gotowe") { dismiss() } } }
             .task {
-                guard kind == .video, let attachment else { return }
+                guard let attachment else {
+                    errorMessage = "Brakuje pliku wrap_chicken.\(kind == .video ? "mp4" : "wav") w pakiecie aplikacji."
+                    return
+                }
+                guard kind == .video else { return }
+                errorMessage = nil
                 guard FileManager.default.fileExists(atPath: attachment.url.path) else {
                     errorMessage = "Plik nie jest już dostępny. Dodaj go ponownie"
                     return
                 }
+                let token = UUID()
+                sessionID = token
                 do {
-                    try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
-                    try AVAudioSession.sharedInstance().setActive(true)
                     let asset = AVURLAsset(url: attachment.url)
                     guard try await asset.load(.isPlayable) else {
                         errorMessage = "Format lub kodowanie tego filmu nie jest obsługiwane"
                         return
                     }
+                    try Task.checkCancellation()
+                    try await MediaPlaybackSession.shared.activate(for: token)
+                    try Task.checkCancellation()
                     videoPlayer = AVPlayer(playerItem: AVPlayerItem(asset: asset))
-                } catch { errorMessage = error.localizedDescription }
+                    videoPlayer?.play()
+                } catch {
+                    await MediaPlaybackSession.shared.release(token)
+                    if !Task.isCancelled { errorMessage = error.localizedDescription }
+                }
             }
             .onDisappear {
                 videoPlayer?.pause()
                 videoPlayer = nil
-                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+                if let sessionID {
+                    self.sessionID = nil
+                    Task { await MediaPlaybackSession.shared.release(sessionID) }
+                }
             }
         }
     }
@@ -67,6 +84,7 @@ private struct AudioPlayerView: View {
     @State private var elapsed = 0.0
     @State private var duration = 0.0
     @State private var errorMessage: String?
+    @State private var sessionID: UUID?
     private let timer = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()
 
     var body: some View {
@@ -97,20 +115,44 @@ private struct AudioPlayerView: View {
         }
         .padding(24)
         .task {
+            let token = UUID()
+            sessionID = token
+            errorMessage = nil
             do {
-                try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
-                try AVAudioSession.sharedInstance().setActive(true)
-                player = try AVAudioPlayer(contentsOf: attachment.url)
-                player?.prepareToPlay()
-                duration = player?.duration ?? 0
-            } catch { errorMessage = "Nie udało się odtworzyć nagrania. \(error.localizedDescription)" }
+                let preparedPlayer = try AVAudioPlayer(contentsOf: attachment.url)
+                try Task.checkCancellation()
+                try await MediaPlaybackSession.shared.activate(for: token)
+                try Task.checkCancellation()
+                guard preparedPlayer.prepareToPlay() else {
+                    await MediaPlaybackSession.shared.release(token)
+                    errorMessage = "Nie udało się przygotować nagrania."
+                    return
+                }
+                player = preparedPlayer
+                duration = preparedPlayer.duration
+                isPlaying = preparedPlayer.play()
+                if !isPlaying { errorMessage = "Nie udało się rozpocząć odtwarzania" }
+            } catch {
+                await MediaPlaybackSession.shared.release(token)
+                if !Task.isCancelled {
+                    errorMessage = "Nie udało się odtworzyć nagrania. \(error.localizedDescription)"
+                }
+            }
         }
         .onReceive(timer) { _ in
             guard let player else { return }
             elapsed = player.currentTime
             isPlaying = player.isPlaying
         }
-        .onDisappear { player?.stop() }
+        .onDisappear {
+            player?.stop()
+            player = nil
+            isPlaying = false
+            if let sessionID {
+                self.sessionID = nil
+                Task { await MediaPlaybackSession.shared.release(sessionID) }
+            }
+        }
     }
 
     private func timeLabel(_ seconds: Double) -> String {
