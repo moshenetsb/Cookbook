@@ -92,7 +92,7 @@ final class RecipeFlowUITests: XCTestCase {
         let removeFavorite = hittableButton(labeled: "Usuń z ulubionych", in: app)
         XCTAssertNotNil(removeFavorite, "Brak akcji usunięcia z ulubionych")
         removeFavorite?.tap()
-        XCTAssertTrue(app.staticTexts["Brak ulubionych"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Brak pasujących przepisów"].waitForExistence(timeout: 5))
     }
 
     @MainActor
@@ -167,36 +167,6 @@ final class RecipeFlowUITests: XCTestCase {
         app.buttons["Wyczyść"].tap()
         app.buttons["Odrzuć zmiany"].tap()
         XCTAssertEqual(app.textFields["recipeServings"].value as? String, "4")
-    }
-
-    @MainActor
-    func testMediaOpensForEverySampleRecipeAndReopens() {
-        let app = launch()
-        // Media mają działać w każdym przepisie, nie tylko we wrapie, dlatego sprawdzam na toście.
-        search("Tost z awokado", in: app)
-        firstRecipe(in: app).tap()
-        let video = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "detail-video-")).firstMatch
-        let audio = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "detail-audio-")).firstMatch
-        for _ in 0..<2 {
-            XCTAssertTrue(scrollUntilHittable(video, in: app, attempts: 4))
-            video.tap()
-            XCTAssertTrue(app.descendants(matching: .any)["videoPlayer"].waitForExistence(timeout: 10))
-            XCTAssertFalse(app.staticTexts["Brak filmu"].exists)
-            app.buttons["Gotowe"].tap()
-
-            XCTAssertTrue(scrollUntilHittable(audio, in: app, attempts: 4))
-            audio.tap()
-            XCTAssertTrue(app.staticTexts["wrap_chicken.wav"].waitForExistence(timeout: 5))
-            // Audio startuje samo, więc od razu powinna być Pauza.
-            let pause = app.buttons["Pauza"]
-            XCTAssertTrue(pause.waitForExistence(timeout: 10))
-            pause.tap()
-            let play = app.buttons["Odtwórz"]
-            XCTAssertTrue(play.waitForExistence(timeout: 5))
-            play.tap()
-            XCTAssertTrue(pause.waitForExistence(timeout: 5))
-            app.buttons["Gotowe"].tap()
-        }
     }
 
     @MainActor

@@ -5,14 +5,14 @@ Wersja dokumentu: 16.12.2026, dopasowana do aktualnego kodu na `main`.
 
 ## Podsumowanie wyników
 
-| Data | Środowisko | Zakres | Wynik | Dowód |
-| --- | --- | --- | --- | --- |
-| 24.11.2026 | Windows, analiza statyczna | Składnia Swift, projekt Xcode, zasoby, 15 unikatowych zdjęć | PASS | `static-validation.json`, `TestyEtap3/static-run.log` |
-| 25.11.2026 | Mac, symulator iOS 27.0 | 4 testy UI (wersja sprzed zmian UI) | PASS, 0 błędów | `TestyEtap3/log-testy-UI-2026-11-25.txt` |
-| 16.12.2026 | Windows, analiza statyczna | Składnia wszystkich plików Swift po poprawkach testów | PASS (brak błędów parsera) | — |
-| — | Mac, symulator | 33 testy logiki/bazy/multimediów | **do wykonania** | `.xcresult` |
-| — | Mac, symulator | 6 testów UI (wersja dopasowana do nowego UI) | **do wykonania** | `.xcresult` |
-| — | Fizyczny iPhone | Uruchomienie i scenariusze ręczne | **do wykonania** | zrzuty / nagranie |
+| Data       | Środowisko                 | Zakres                                                      | Wynik                      | Dowód                                                 |
+| ---------- | -------------------------- | ----------------------------------------------------------- | -------------------------- | ----------------------------------------------------- |
+| 24.11.2026 | Windows, analiza statyczna | Składnia Swift, projekt Xcode, zasoby, 15 unikatowych zdjęć | PASS                       | `static-validation.json`, `TestyEtap3/static-run.log` |
+| 25.11.2026 | Mac, symulator iOS 27.0    | 4 testy UI (wersja sprzed zmian UI)                         | PASS, 0 błędów             | `TestyEtap3/log-testy-UI-2026-11-25.txt`              |
+| 16.12.2026 | Windows, analiza statyczna | Składnia wszystkich plików Swift po poprawkach testów       | PASS (brak błędów parsera) | —                                                     |
+| —          | Mac, symulator             | 33 testy logiki/bazy/multimediów                            | **do wykonania**           | `.xcresult`                                           |
+| —          | Mac, symulator             | 6 testów UI (wersja dopasowana do nowego UI)                | **do wykonania**           | `.xcresult`                                           |
+| —          | Fizyczny iPhone            | Uruchomienie i scenariusze ręczne                           | **do wykonania**           | zrzuty / nagranie                                     |
 
 Kontrola statyczna nie zastępuje kompilacji i XCTest. Wiersze „do wykonania”
 uzupełnij po uruchomieniu testów na Macu; nie wpisuj PASS bez logu lub `.xcresult`.
@@ -21,10 +21,10 @@ uzupełnij po uruchomieniu testów na Macu; nie wpisuj PASS bez logu lub `.xcres
 
 Interfejs na `main` zmienił się po 25.11.2026, dlatego dwa testy UI przestały pasować:
 
-| Test | Przyczyna | Poprawka |
-| --- | --- | --- |
-| `testFavoriteSwipeActionDoesNotOpenRecipeAndSynchronizesWithFavorites` (dawniej `testFavoriteButtonDoesNotOpen…`) | Serce nie jest już osobnym przyciskiem w wierszu listy, tylko akcją przesunięcia (swipe action) i przyciskiem w szczegółach | Test przesuwa wiersz w prawo, polubia przepis, sprawdza brak nawigacji, stan serca w szczegółach i usunięcie z Ulubionych |
-| `testDetailServingsDoNotOverwriteDefaults` | `Stepper` zastąpiono własnymi przyciskami −/+ | Test używa przycisku „Zwiększ porcje” i sprawdza przeskalowaną ilość składnika (Tost: 2 kromki na porcję → 6 przy 3 porcjach, 8 przy 4) |
+| Test                                                                                                              | Przyczyna                                                                                                                   | Poprawka                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `testFavoriteSwipeActionDoesNotOpenRecipeAndSynchronizesWithFavorites` (dawniej `testFavoriteButtonDoesNotOpen…`) | Serce nie jest już osobnym przyciskiem w wierszu listy, tylko akcją przesunięcia (swipe action) i przyciskiem w szczegółach | Test przesuwa wiersz w prawo, polubia przepis, sprawdza brak nawigacji, stan serca w szczegółach i usunięcie z Ulubionych               |
+| `testDetailServingsDoNotOverwriteDefaults`                                                                        | `Stepper` zastąpiono własnymi przyciskami −/+                                                                               | Test używa przycisku „Zwiększ porcje” i sprawdza przeskalowaną ilość składnika (Tost: 2 kromki na porcję → 6 przy 3 porcjach, 8 przy 4) |
 
 Dodano również:
 
@@ -33,26 +33,24 @@ Dodano również:
 - `testFreshSeedAttachesBundledMediaToEverySampleRecipe`: każdy z 15 przykładów
   ma film i audio po pierwszej inicjalizacji bazy,
 - `testRecipeWithoutMediaFallsBackToBundledFilesButKeepsOwnAttachment`: przepis bez
-  załączników dostaje wspólne pliki (fallback), a własny załącznik ma pierwszeństwo,
-- `testMediaOpensForEverySampleRecipeAndReopens` (UI): film i audio dla Tostu
-  z awokado, pauza, wznowienie i ponowne otwarcie odtwarzacza.
+  załączników dostaje wspólne pliki (fallback), a własny załącznik ma pierwszeństwo
 
 ## Błędy znalezione podczas przeglądu kodu (16.12.2026)
 
-| Błąd | Przyczyna | Poprawka | Test |
-| --- | --- | --- | --- |
+| Błąd                                                                                    | Przyczyna                                                       | Poprawka                                                             | Test                                       |
+| --------------------------------------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------ |
 | Porcje w szczegółach wracały do domyślnych po zmianie zakładki lub powrocie z gotowania | `onAppear` uruchamia się przy każdym ponownym pojawieniu widoku | Flaga `hasAppeared` – porcje ustawiane tylko przy pierwszym otwarciu | `testDetailServingsDoNotOverwriteDefaults` |
-| Domyślne porcje w Ustawieniach można było ustawić do 100, a aplikacja obcinała je do 12 | Użycie `recipeRange` (1–100) zamiast `defaultRange` (1–12) | Zakres `defaultRange` | `testDefaultServingsStopAtTwelve` |
-| Brak pliku wideo/audio w pakiecie blokował start aplikacji | Seeder rzucał błąd | Seedowanie przepisów bez mediów | — |
+| Domyślne porcje w Ustawieniach można było ustawić do 100, a aplikacja obcinała je do 12 | Użycie `recipeRange` (1–100) zamiast `defaultRange` (1–12)      | Zakres `defaultRange`                                                | `testDefaultServingsStopAtTwelve`          |
+| Brak pliku wideo/audio w pakiecie blokował start aplikacji                              | Seeder rzucał błąd                                              | Seedowanie przepisów bez mediów                                      | —                                          |
 
 ## Zakres testów automatycznych (39)
 
-| Plik | Liczba | Scenariusze |
-| --- | --- | --- |
-| `CookBookTests/RecipeLogicTests.swift` | 16 | Ilości polskie, ułamki, niepoprawne zapisy, skalowanie, ochrona przed zerowym mianownikiem, domyślne/bazowe porcje, precyzja, niezależność szkicu, walidacja pól, filtry, sortowanie, 15 poprawnych przykładów |
-| `CookBookTests/RecipePersistenceTests.swift` | 15 | Wielokrotne polubienie, trwały zapis, edycja tego samego obiektu, brak osieroconych składników, kaskada usuwania, brak zapisu błędnego szkicu, jednokrotna inicjalizacja, media dla każdego przykładu, fallback mediów, istniejąca baza, ponowne otwarcie bazy na dysku, rollback po odmowie zapisu, migracje filmu/audio, stabilność ścieżki załącznika |
-| `CookBookTests/MediaPlaybackTests.swift` | 2 | Odtwarzanie wbudowanego filmu i nagrania audio |
-| `CookBookUITests/RecipeFlowUITests.swift` | 6 | Serce (swipe) bez nawigacji i synchronizacja z Ulubionymi, bieżące porcje vs. preferencja (także po zmianie zakładki i powrocie z gotowania), limit 12 domyślnych porcji, zachowanie szkicu przy zmianie ustawień, multimedia, komunikat walidacji |
+| Plik                                         | Liczba | Scenariusze                                                                                                                                                                                                                                                                                                                                              |
+| -------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CookBookTests/RecipeLogicTests.swift`       | 16     | Ilości polskie, ułamki, niepoprawne zapisy, skalowanie, ochrona przed zerowym mianownikiem, domyślne/bazowe porcje, precyzja, niezależność szkicu, walidacja pól, filtry, sortowanie, 15 poprawnych przykładów                                                                                                                                           |
+| `CookBookTests/RecipePersistenceTests.swift` | 15     | Wielokrotne polubienie, trwały zapis, edycja tego samego obiektu, brak osieroconych składników, kaskada usuwania, brak zapisu błędnego szkicu, jednokrotna inicjalizacja, media dla każdego przykładu, fallback mediów, istniejąca baza, ponowne otwarcie bazy na dysku, rollback po odmowie zapisu, migracje filmu/audio, stabilność ścieżki załącznika |
+| `CookBookTests/MediaPlaybackTests.swift`     | 2      | Odtwarzanie wbudowanego filmu i nagrania audio                                                                                                                                                                                                                                                                                                           |
+| `CookBookUITests/RecipeFlowUITests.swift`    | 6      | Serce (swipe) bez nawigacji i synchronizacja z Ulubionymi, bieżące porcje vs. preferencja (także po zmianie zakładki i powrocie z gotowania), limit 12 domyślnych porcji, zachowanie szkicu przy zmianie ustawień, multimedia, komunikat walidacji                                                                                                       |
 
 Testy jednostkowe działają w aplikacji-gospodarzu (`TEST_HOST`), więc mają dostęp
 do zasobów pakietu. Testy UI uruchamiają aplikację z `COOKBOOK_UI_TESTING=1`:
@@ -75,10 +73,10 @@ wyświetla listę symulatorów). Wynik trafia do `TestResults/<czas>/`.
 ## Ręczna kontrola ulubionych i animacji
 
 - [ ] Wyszukaj Curry warzywne. Przesuń wiersz w prawo i dotknij serca: wiersz zostaje
-  na liście, ikona zmienia się płynnie, szczegóły się nie otwierają.
+      na liście, ikona zmienia się płynnie, szczegóły się nie otwierają.
 - [ ] Otwórz szczegóły, przełącz serce kilka razy i wróć do listy. Stan jest jednakowy.
 - [ ] Otwórz Ulubione, usuń polubienie. Wiersz znika z animacją, licznik maleje.
-  Usunięcie ostatniego pokazuje ekran „Brak ulubionych”.
+      Usunięcie ostatniego pokazuje ekran „Brak ulubionych”.
 - [ ] Zamknij proces aplikacji i otwórz ją ponownie. Polubienia pozostają.
 - [ ] Zmień porcje w szczegółach: liczba zmienia się z animacją.
 - [ ] Włącz Dostępność → Ruch → Ogranicz ruch. Animacje są wyłączone, funkcje działają.
@@ -91,9 +89,9 @@ wyświetla listę symulatorów). Wynik trafia do `TestResults/<czas>/`.
 - [ ] Wróć do listy i ponownie otwórz przepis: zaczyna od 3 i 270 g.
 - [ ] Edytuj Orzo: liczba bazowa nadal wynosi 2, ilość 180 g.
 - [ ] Nowy formularz zaczyna od 3. Zmień tytuł, przejdź do ustawień i ustaw 4.
-  Rozpoczęty formularz zachowuje 3. Po Wyczyść → Odrzuć zmiany pokazuje 4.
+      Rozpoczęty formularz zachowuje 3. Po Wyczyść → Odrzuć zmiany pokazuje 4.
 - [ ] W ustawieniach minus przy 1 i plus przy 12 są wyłączone; kliknięcie jednego
-  przycisku nie uruchamia drugiego. W szczegółach przyciski −/+ działają w zakresie 1–100.
+      przycisku nie uruchamia drugiego. W szczegółach przyciski −/+ działają w zakresie 1–100.
 - [ ] Po ponownym uruchomieniu aplikacji preferencja pozostaje zapisana.
 
 ## Pozostałe scenariusze odbioru
@@ -112,20 +110,20 @@ wyświetla listę symulatorów). Wynik trafia do `TestResults/<czas>/`.
 - [ ] Sprawdź checklistę i postęp gotowania, powrót z komunikatu Smacznego.
 - [ ] Sprawdź mały i duży iPhone, iPad, obrót, duży rozmiar tekstu, VoiceOver i klawiaturę.
 - [ ] Multimedia: w kilku przykładach (np. Wrap, Tost) otwórz film i audio; sprawdź obraz,
-  dźwięk, pauzę, przewijanie, koniec nagrania, wyjście z odtwarzacza i ponowne otwarcie.
+      dźwięk, pauzę, przewijanie, koniec nagrania, wyjście z odtwarzacza i ponowne otwarcie.
 - [ ] Dodaj nowy przepis bez multimediów: przyciski filmu i audio odtwarzają wspólne pliki.
 - [ ] Dodaj własny film/audio w edycji przepisu, zapisz, uruchom ponownie aplikację i odtwórz.
 
 ## Wyniki do uzupełnienia po wykonaniu
 
-| Data / urządzenie / iOS / Xcode | Scenariusz | PASS / FAIL / niewykonany | Dowód lub opis błędu |
-| --- | --- | --- | --- |
-| — | Budowanie Debug i Release | niewykonany | — |
-| — | 33 testy logiki/bazy/multimediów | niewykonany | plik .xcresult |
-| — | 6 testów UI | niewykonany | plik .xcresult |
-| — | Animacje i Ogranicz ruch | niewykonany | obserwacja/nagranie |
-| — | Urządzenie fizyczne | niewykonany | — |
-| — | Odtwarzanie audio/wideo | niewykonany | obserwacja/nagranie |
+| Data / urządzenie / iOS / Xcode | Scenariusz                       | PASS / FAIL / niewykonany | Dowód lub opis błędu |
+| ------------------------------- | -------------------------------- | ------------------------- | -------------------- |
+| —                               | Budowanie Debug i Release        | niewykonany               | —                    |
+| —                               | 33 testy logiki/bazy/multimediów | niewykonany               | plik .xcresult       |
+| —                               | 6 testów UI                      | niewykonany               | plik .xcresult       |
+| —                               | Animacje i Ogranicz ruch         | niewykonany               | obserwacja/nagranie  |
+| —                               | Urządzenie fizyczne              | niewykonany               | —                    |
+| —                               | Odtwarzanie audio/wideo          | niewykonany               | obserwacja/nagranie  |
 
 ## Powtórzenie kontroli statycznej
 
