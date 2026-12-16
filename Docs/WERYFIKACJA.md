@@ -85,7 +85,7 @@ wyświetla listę symulatorów). Wynik trafia do `TestResults/<czas>/`.
 
 ## Ręczna kontrola porcji
 
-- [ ] Ustaw domyślne porcje na 3. Otwórz Orzo: 180 g / 2 × 3 daje **270 g**.
+- [+] Ustaw domyślne porcje na 3. Otwórz Orzo: 180 g / 2 × 3 daje **270 g**.
 - [ ] Zmień bieżące porcje na 4 (przycisk +): Orzo pokazuje **360 g**. Ustawienia nadal pokazują 3.
 - [ ] Przejdź do gotowania: nagłówek pokazuje 4, ilość Orzo wynosi 360 g.
 - [ ] Wróć do listy i ponownie otwórz przepis: zaczyna od 3 i 270 g.
