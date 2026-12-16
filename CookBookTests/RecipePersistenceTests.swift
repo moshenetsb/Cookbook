@@ -176,6 +176,48 @@ final class RecipePersistenceTests: XCTestCase {
     }
 
     @MainActor
+    func testFreshSeedAttachesBundledMediaToEverySampleRecipe() throws {
+        let suite = "CookBook.SeedMediaTest.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = try container()
+        // Po seedzie każdy przykład ma wskazywać na pliki z bundle, bez żadnych kopii.
+        try RecipeSeeder.seedIfNeeded(in: store.mainContext, defaults: defaults)
+        let recipes = try store.mainContext.fetch(FetchDescriptor<Recipe>())
+        XCTAssertEqual(recipes.count, 15)
+        for recipe in recipes {
+            XCTAssertEqual(recipe.videoPath, "bundle:wrap_chicken.mp4", recipe.title)
+            XCTAssertEqual(recipe.audioPath, "bundle:wrap_chicken.wav", recipe.title)
+            let video = try XCTUnwrap(recipe.video, recipe.title)
+            let audio = try XCTUnwrap(recipe.audio, recipe.title)
+            XCTAssertTrue(FileManager.default.fileExists(atPath: video.url.path), recipe.title)
+            XCTAssertTrue(FileManager.default.fileExists(atPath: audio.url.path), recipe.title)
+        }
+    }
+
+    @MainActor
+    func testRecipeWithoutMediaFallsBackToBundledFilesButKeepsOwnAttachment() throws {
+        // Przepis bez mediów (np. nowo dodany) powinien dostać wrap_chicken.
+        let plain = Recipe(title: "Nowy przepis")
+        XCTAssertNil(plain.video)
+        XCTAssertNil(plain.audio)
+        let video = try XCTUnwrap(BundledRecipeMedia.attachment(for: .video, of: plain))
+        let audio = try XCTUnwrap(BundledRecipeMedia.attachment(for: .audio, of: plain))
+        XCTAssertEqual(video.url.lastPathComponent, "wrap_chicken.mp4")
+        XCTAssertEqual(audio.url.lastPathComponent, "wrap_chicken.wav")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: video.url.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: audio.url.path))
+        // Fallback działa tylko przy odczycie, w bazie nic się nie zmienia.
+        XCTAssertNil(plain.videoPath)
+
+        // Jak przepis ma swój film, to fallback go nie nadpisuje.
+        let customURL = try MediaImporter.libraryDirectory().appendingPathComponent("own.mp4")
+        let custom = Recipe(title: "Z filmem", video: MediaAttachment(kind: .video, fileName: "Mój film.mp4", url: customURL))
+        XCTAssertEqual(BundledRecipeMedia.attachment(for: .video, of: custom)?.url, customURL)
+        XCTAssertEqual(BundledRecipeMedia.attachment(for: .audio, of: custom)?.url.lastPathComponent, "wrap_chicken.wav")
+    }
+
+    @MainActor
     func testExistingDatabaseIsNotSeededAgain() throws {
         let suite = "CookBook.SeedTest.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

@@ -31,27 +31,67 @@ final class RecipeFlowUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "favorite-")).firstMatch
     }
 
+    /// Scrolluje w dół, aż element da się kliknąć.
+    /// List ładuje wiersze leniwie, więc coś poza ekranem może jeszcze w ogóle nie istnieć.
     @MainActor
-    func testFavoriteButtonDoesNotOpenRecipeAndSynchronizesWithFavorites() {
+    @discardableResult
+    private func scrollUntilHittable(_ element: XCUIElement, in app: XCUIApplication, attempts: Int = 6) -> Bool {
+        for _ in 0..<attempts {
+            if element.exists && element.isHittable { return true }
+            app.swipeUp()
+        }
+        return element.exists && element.isHittable
+    }
+
+    /// Ten sam label może mieć przycisk w innej zakładce, więc biorę ten widoczny.
+    @MainActor
+    private func hittableButton(labeled label: String, in app: XCUIApplication) -> XCUIElement? {
+        let matches = app.buttons.matching(NSPredicate(format: "label == %@", label))
+        return matches.allElementsBoundByIndex.first { $0.isHittable }
+    }
+
+    @MainActor
+    private func ingredient(_ label: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons[label]
+    }
+
+    @MainActor
+    func testFavoriteSwipeActionDoesNotOpenRecipeAndSynchronizesWithFavorites() {
         let app = launch()
         search("Curry warzywne", in: app)
+        let row = firstRecipe(in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+
+        // Na liście serce jest pod swipe w prawo.
+        row.swipeRight()
+        let addFavorite = hittableButton(labeled: "Dodaj do ulubionych", in: app)
+        XCTAssertNotNil(addFavorite, "Brak akcji serca po przesunięciu wiersza")
+        addFavorite?.tap()
+        // Polubienie nie powinno otwierać przepisu.
+        XCTAssertTrue(app.navigationBars["Szukaj przepisów"].exists)
+
+        // W szczegółach musi być ten sam stan, kilka kliknięć pod rząd też ma działać.
+        row.tap()
         let heart = firstHeart(in: app)
         XCTAssertTrue(heart.waitForExistence(timeout: 5))
+        XCTAssertEqual(heart.value as? String, "Ulubiony")
+        heart.tap()
         XCTAssertEqual(heart.value as? String, "Nieulubiony")
         heart.tap()
         XCTAssertEqual(heart.value as? String, "Ulubiony")
-        XCTAssertTrue(app.navigationBars["Szukaj przepisów"].exists)
-        // Powtórne kliknięcia muszą wracać do poprawnego stanu.
-        heart.tap()
-        XCTAssertEqual(heart.value as? String, "Nieulubiony")
-        heart.tap()
+
+        // Przepis jest w Ulubionych, a po odlubieniu znika z listy.
         app.tabBars.buttons["Ulubione"].tap()
         let searchField = app.textFields["recipeSearch"]
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
         searchField.tap()
         searchField.typeText("Curry warzywne")
-        let favorite = firstHeart(in: app)
-        XCTAssertTrue(favorite.waitForExistence(timeout: 5))
-        favorite.tap()
+        let favoriteRow = firstRecipe(in: app)
+        XCTAssertTrue(favoriteRow.waitForExistence(timeout: 5))
+        favoriteRow.swipeRight()
+        let removeFavorite = hittableButton(labeled: "Usuń z ulubionych", in: app)
+        XCTAssertNotNil(removeFavorite, "Brak akcji usunięcia z ulubionych")
+        removeFavorite?.tap()
         XCTAssertTrue(app.staticTexts["Brak pasujących przepisów"].waitForExistence(timeout: 5))
     }
 
@@ -62,20 +102,51 @@ final class RecipeFlowUITests: XCTestCase {
         app.buttons["increaseDefaultServings"].tap()
         app.buttons["increaseDefaultServings"].tap()
         XCTAssertEqual(app.staticTexts["defaultServingsValue"].label, "3")
+
+        // Tost ma 2 kromki na 1 porcję, więc porcje sprawdzam po ilości chleba
+        // (3 porcje = 6 kromek, 4 porcje = 8).
         search("Tost z awokado", in: app)
         firstRecipe(in: app).tap()
-        let stepper = app.steppers["servingsStepper"]
-        if !stepper.isHittable { app.swipeUp() }
-        XCTAssertEqual(stepper.value as? String, "3")
-        stepper.buttons.element(boundBy: 1).tap()
-        XCTAssertEqual(stepper.value as? String, "4")
+        XCTAssertTrue(scrollUntilHittable(ingredient("Chleb, 6 kromki", in: app), in: app))
+
+        let increase = app.buttons["Zwiększ porcje"]
+        XCTAssertTrue(scrollUntilHittable(increase, in: app))
+        increase.tap()
+        XCTAssertTrue(ingredient("Chleb, 8 kromki", in: app).waitForExistence(timeout: 5))
+
+        // Zmiana porcji w przepisie nie może ruszyć ustawienia domyślnego.
         app.tabBars.buttons["Ustawienia"].tap()
         XCTAssertEqual(app.staticTexts["defaultServingsValue"].label, "3")
+
+        // Po powrocie na zakładkę ma zostać to, co było.
         app.tabBars.buttons["Szukaj"].tap()
-        XCTAssertEqual(stepper.value as? String, "4")
+        XCTAssertTrue(ingredient("Chleb, 8 kromki", in: app).waitForExistence(timeout: 5))
+
+        // To samo po wejściu w gotowanie i powrocie (wcześniej onAppear tu resetował porcje).
+        let cook = app.buttons["Rozpocznij gotowanie"]
+        XCTAssertTrue(cook.waitForExistence(timeout: 5))
+        cook.tap()
+        XCTAssertTrue(app.navigationBars["Gotowanie"].waitForExistence(timeout: 5))
+        app.navigationBars["Gotowanie"].buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(ingredient("Chleb, 8 kromki", in: app).waitForExistence(timeout: 5))
+
+        // Po ponownym otwarciu przepisu wraca do domyślnych 3 porcji.
         app.navigationBars["Przepis"].buttons.element(boundBy: 0).tap()
         firstRecipe(in: app).tap()
-        XCTAssertEqual(stepper.value as? String, "3")
+        XCTAssertTrue(scrollUntilHittable(ingredient("Chleb, 6 kromki", in: app), in: app))
+    }
+
+    @MainActor
+    func testDefaultServingsStopAtTwelve() {
+        let app = launch()
+        app.tabBars.buttons["Ustawienia"].tap()
+        let increase = app.buttons["increaseDefaultServings"]
+        // Klikam więcej razy niż trzeba, przycisk ma się sam zablokować na 12.
+        for _ in 0..<15 where increase.isEnabled {
+            increase.tap()
+        }
+        XCTAssertEqual(app.staticTexts["defaultServingsValue"].label, "12")
+        XCTAssertFalse(increase.isEnabled)
     }
 
     @MainActor
