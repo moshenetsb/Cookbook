@@ -41,7 +41,7 @@ struct CookBookApp: App {
                         Button("Spróbuj ponownie", action: openStore)
                     }
                 } else {
-                    ProgressView("Otwieranie książki kucharskiej…")
+                    ProgressView("Otwieranie książki kucharskiej...")
                 }
             }
             .tint(AppTheme.green)
