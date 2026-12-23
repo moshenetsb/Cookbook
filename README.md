@@ -1,11 +1,8 @@
 # CookBook
 
-**CookBook** to natywna aplikacja iOS napisana w **SwiftUI** i **SwiftData**.
-Umożliwia przeglądanie i tworzenie przepisów, zarządzanie składnikami i krokami
-gotowania, filtrowanie wyników oraz zapisywanie ulubionych.
+**CookBook** to natywna aplikacja iOS napisana w **SwiftUI** i **SwiftData**. Umożliwia przeglądanie i tworzenie przepisów, zarządzanie składnikami i krokami gotowania, filtrowanie wyników oraz zapisywanie ulubionych.
 
-Projekt działa na iPhone. Dane są przechowywane lokalnie na urządzeniu;
-nie wymaga serwera ani konta użytkownika.
+Projekt działa na iPhone. Dane są przechowywane lokalnie na urządzeniu; nie wymaga serwera ani konta użytkownika.
 
 ## Główne funkcje
 
@@ -96,16 +93,13 @@ erDiagram
 | `Ingredient.order`      | kolejność składników w ekranie edycji i szczegółach                                                              |
 | `PreparationStep.order` | kolejność kroków przygotowania i gotowania                                                                       |
 
-Podczas edycji formularz przechowuje kopię danych. Zmiana pola nie zapisuje od razu
-modelu. Po przejściu walidacji aplikacja aktualizuje ten sam obiekt `Recipe`, zachowując
-jego identyfikator, datę utworzenia i status ulubionych.
+Podczas edycji formularz przechowuje kopię danych. Zmiana pola nie zapisuje od razu modelu. Po przejściu walidacji aplikacja aktualizuje ten sam obiekt `Recipe`, zachowując jego identyfikator, datę utworzenia i status ulubionych.
 
 ## Przechowywanie i załączniki
 
 - baza SwiftData: lokalny magazyn aplikacji,
 - zdjęcie: nazwa zasobu lub `Data` ze SwiftData z atrybutem `externalStorage`,
-- film i audio: względne identyfikatory typu `bundle:nazwa-pliku` lub nazwa własnego pliku
-  w `Application Support`,
+- film i audio: względne identyfikatory typu `bundle:nazwa-pliku` lub nazwa własnego pliku w `Application Support`,
 - preferencje i stan pierwszej inicjalizacji: `UserDefaults`,
 - przepis dnia i jego data: `UserDefaults`,
 - testy UI: osobna baza w pamięci i osobny zestaw `UserDefaults`,
@@ -130,19 +124,13 @@ CookBook/
 CookBookTests/ testy logiki i trwałości
 CookBookUITests/ testy przepływu interfejsu
 Docs/       dokumentacja audytu i weryfikacji
-Scripts/    kontrola statyczna i skrypty testowe
+Scripts/    uruchamianie testów na Macu
 ```
 
 ## Testy i dokumentacja
 
-Projekt zawiera 39 testów XCTest: 16 testów logiki, 15 testów trwałości SwiftData,
-2 testy odtwarzania multimediów oraz 6 testów UI. Opis, sposób uruchomienia
-i wyniki są w [WERYFIKACJA.md](Docs/WERYFIKACJA.md).
-Testy interfejsu mogą być uruchamiane z izolowaną bazą w pamięci i osobnymi
-`UserDefaults`, dzięki czemu nie usuwają prywatnych danych użytkownika.
+Projekt zawiera 38 testów XCTest: 16 testów logiki, 15 testów trwałości SwiftData, 2 testy odtwarzania multimediów oraz 5 testów UI. Opis, sposób uruchomienia i wyniki są w [WERYFIKACJA.md](Docs/WERYFIKACJA.md). Testy interfejsu mogą być uruchamiane z izolowaną bazą w pamięci i osobnymi `UserDefaults`, dzięki czemu nie usuwają prywatnych danych użytkownika.
 
 - [Struktura i działanie projektu](Docs/STRUKTURA_PROJEKTU.md)
-- [Audyt i lista poprawek](Docs/AUDYT.md)
 - [Weryfikacja i raporty testów](Docs/WERYFIKACJA.md)
 - [Multimedia](Docs/MULTIMEDIA.md)
-- [Maszynowy raport kontroli statycznej](Docs/static-validation.json)

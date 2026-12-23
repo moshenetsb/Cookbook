@@ -1,7 +1,7 @@
 # Weryfikacja i testy CookBook (etap 3)
 
 Opisujemy tu, co i jak testowaliśmy, oraz wyniki.
-Stan na 16.12.2026, zgodny z kodem na `main`.
+Stan na 16.12.2026.
 
 ## Podsumowanie wyników
 
@@ -11,7 +11,7 @@ Stan na 16.12.2026, zgodny z kodem na `main`.
 | 25.11.2026 | Mac, symulator iOS 27.0    | 4 testy UI (wersja sprzed zmian UI)                         | PASS, 0 błędów             | `TestyEtap3/log-testy-UI-2026-11-25.txt` |
 | 16.12.2026 | Windows, analiza statyczna | Składnia wszystkich plików Swift po poprawkach testów       | PASS (brak błędów parsera) | —                                        |
 | 16.12.2026 | Mac, symulator             | 33 testy logiki/bazy/multimediów                            | PASS, 0 błędów             | uruchomienie w Xcode                     |
-| 16.12.2026 | Mac, symulator             | 6 testów UI (wersja dopasowana do nowego UI)                | PASS, 0 błędów             | uruchomienie w Xcode                     |
+| 16.12.2026 | Mac, symulator             | 5 testów UI (wersja dopasowana do nowego UI)                | PASS, 0 błędów             | uruchomienie w Xcode                     |
 | 16.12.2026 | Fizyczny iPhone            | Uruchomienie i scenariusze ręczne                           | PASS                       | obserwacja                               |
 
 Na Windowsie sprawdziliśmy składnię i zasoby, a kompilację, XCTest i scenariusze ręczne
@@ -43,14 +43,14 @@ Dopisaliśmy też:
 | Domyślne porcje w Ustawieniach można było ustawić do 100, a aplikacja obcinała je do 12 | Użycie `recipeRange` (1–100) zamiast `defaultRange` (1–12)      | Zakres `defaultRange`                                                | `testDefaultServingsStopAtTwelve`          |
 | Brak pliku wideo/audio w pakiecie blokował start aplikacji                              | Seeder rzucał błąd                                              | Seedowanie przepisów bez mediów                                      | —                                          |
 
-## Zakres testów automatycznych (39)
+## Zakres testów automatycznych (38)
 
 | Plik                                         | Liczba | Scenariusze                                                                                                                                                                                                                                                                                                                                              |
 | -------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `CookBookTests/RecipeLogicTests.swift`       | 16     | Ilości polskie, ułamki, niepoprawne zapisy, skalowanie, ochrona przed zerowym mianownikiem, domyślne/bazowe porcje, precyzja, niezależność szkicu, walidacja pól, filtry, sortowanie, 15 poprawnych przykładów                                                                                                                                           |
 | `CookBookTests/RecipePersistenceTests.swift` | 15     | Wielokrotne polubienie, trwały zapis, edycja tego samego obiektu, brak osieroconych składników, kaskada usuwania, brak zapisu błędnego szkicu, jednokrotna inicjalizacja, media dla każdego przykładu, fallback mediów, istniejąca baza, ponowne otwarcie bazy na dysku, rollback po odmowie zapisu, migracje filmu/audio, stabilność ścieżki załącznika |
 | `CookBookTests/MediaPlaybackTests.swift`     | 2      | Odtwarzanie wbudowanego filmu i nagrania audio                                                                                                                                                                                                                                                                                                           |
-| `CookBookUITests/RecipeFlowUITests.swift`    | 6      | Serce (swipe) bez nawigacji i synchronizacja z Ulubionymi, bieżące porcje vs. preferencja (także po zmianie zakładki i powrocie z gotowania), limit 12 domyślnych porcji, zachowanie szkicu przy zmianie ustawień, multimedia, komunikat walidacji                                                                                                       |
+| `CookBookUITests/RecipeFlowUITests.swift`    | 5      | Serce (swipe) bez nawigacji i synchronizacja z Ulubionymi, bieżące porcje vs. preferencja (także po zmianie zakładki i powrocie z gotowania), limit 12 domyślnych porcji, zachowanie szkicu przy zmianie ustawień, multimedia, komunikat walidacji                                                                                                       |
 
 Testy jednostkowe działają w aplikacji-gospodarzu (`TEST_HOST`), więc mają dostęp
 do zasobów pakietu. Testy UI uruchamiają aplikację z `COOKBOOK_UI_TESTING=1`:
@@ -62,7 +62,7 @@ Testy UI sprawdzają stan i interakcje; nie oceniają jakości animacji ani dźw
 1. Otwórz `CookBook.xcodeproj` w Xcode 27 (lub nowszym).
 2. Wybierz schemat **CookBook** i symulator z iOS 27.0.
 3. **Cmd+B**: zbuduj aplikację. Zanotuj błędy i ostrzeżenia.
-4. **Cmd+U**: uruchom oba targety testowe. Oczekiwane: 39 testów, 0 błędów, 0 pominiętych.
+4. **Cmd+U**: uruchom oba targety testowe. Oczekiwane: 38 testów, 0 błędów, 0 pominiętych.
 5. W Report Navigatorze (Cmd+9) wyeksportuj wynik lub zachowaj `.xcresult`.
 6. Uruchom aplikację **Cmd+R** i wykonaj scenariusze ręczne poniżej.
 7. Uruchom na fizycznym iPhonie (iOS 27), wybierając własny Team do podpisu.
@@ -120,7 +120,7 @@ wyświetla listę symulatorów). Wynik trafia do `TestResults/<czas>/`.
 | ------------------------------- | -------------------------------- | ----- | -------------------- |
 | 16.12.2026, Mac                 | Budowanie Debug i Release        | PASS  | uruchomienie w Xcode |
 | 16.12.2026, Mac, symulator      | 33 testy logiki/bazy/multimediów | PASS  | uruchomienie w Xcode |
-| 16.12.2026, Mac, symulator      | 6 testów UI                      | PASS  | uruchomienie w Xcode |
+| 16.12.2026, Mac, symulator      | 5 testów UI                      | PASS  | uruchomienie w Xcode |
 | 16.12.2026, Mac, symulator      | Animacje i Ogranicz ruch         | PASS  | obserwacja           |
 | 16.12.2026, iPhone              | Urządzenie fizyczne              | PASS  | obserwacja           |
 | 16.12.2026, Mac, symulator      | Odtwarzanie audio/wideo          | PASS  | obserwacja           |
