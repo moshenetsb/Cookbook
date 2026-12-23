@@ -1,17 +1,17 @@
 # Struktura i działanie CookBook
 
-| Katalog | Odpowiedzialność |
-| --- | --- |
-| `CookBook/App` | Otwarcie bazy, obsługa błędu startu i pięć zakładek |
-| `CookBook/Models` | Recipe, Ingredient, PreparationStep, enumy, załączniki; `Models/Seeder`: dane przykładowe i inicjalizacja bazy |
-| `CookBook/Core` | Niezależne od ekranów reguły filtrowania, szkic formularza, walidacja, zakresy porcji i przykłady |
-| `CookBook/Services` | Jawne operacje zapisu/rollback oraz import zdjęć i plików |
-| `CookBook/Components` | Kolory, wspólne kontrolki, zdjęcia, wiersze, karty i przycisk serca |
-| `CookBook/Views` | Ekrany i lokalny stan interfejsu |
-| `CookBook/Assets.xcassets` | 15 zdjęć, logo, ikony i kolory |
-| `CookBookTests` | Testy reguł biznesowych i prawdziwego magazynu SwiftData |
-| `CookBookUITests` | Scenariusze interakcji wykonywane przez XCTest |
-| `Scripts` | Kontrola statyczna i uruchamianie testów na Macu |
+| Katalog                    | Odpowiedzialność                                                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `CookBook/App`             | Otwarcie bazy, obsługa błędu startu i pięć zakładek                                                            |
+| `CookBook/Models`          | Recipe, Ingredient, PreparationStep, enumy, załączniki; `Models/Seeder`: dane przykładowe i inicjalizacja bazy |
+| `CookBook/Core`            | Niezależne od ekranów reguły filtrowania, szkic formularza, walidacja, zakresy porcji i przykłady              |
+| `CookBook/Services`        | Jawne operacje zapisu/rollback oraz import zdjęć i plików                                                      |
+| `CookBook/Components`      | Kolory, wspólne kontrolki, zdjęcia, wiersze, karty i przycisk serca                                            |
+| `CookBook/Views`           | Ekrany i lokalny stan interfejsu                                                                               |
+| `CookBook/Assets.xcassets` | 15 zdjęć, logo, ikony i kolory                                                                                 |
+| `CookBookTests`            | Testy reguł biznesowych i prawdziwego magazynu SwiftData                                                       |
+| `CookBookUITests`          | Scenariusze interakcji wykonywane przez XCTest                                                                 |
+| `Scripts`                  | Uruchamianie testów na Macu                                                                                    |
 
 Projekt Xcode używa grup synchronizowanych z katalogami. Pliki Swift dodane do
 `CookBook`, `CookBookTests` i `CookBookUITests` są automatycznie objęte odpowiednimi targetami.

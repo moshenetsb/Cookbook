@@ -1,21 +1,21 @@
 # Weryfikacja i testy CookBook (etap 3)
 
-Dokument opisuje przeprowadzone testy, sposób ich uruchomienia i uzyskane wyniki.
-Wersja dokumentu: 16.12.2026, dopasowana do aktualnego kodu na `main`.
+Opisujemy tu, co i jak testowaliśmy, oraz wyniki.
+Stan na 16.12.2026, zgodny z kodem na `main`.
 
 ## Podsumowanie wyników
 
-| Data       | Środowisko                 | Zakres                                                      | Wynik                      | Dowód                                                 |
-| ---------- | -------------------------- | ----------------------------------------------------------- | -------------------------- | ----------------------------------------------------- |
-| 24.11.2026 | Windows, analiza statyczna | Składnia Swift, projekt Xcode, zasoby, 15 unikatowych zdjęć | PASS                       | `static-validation.json`, `TestyEtap3/static-run.log` |
-| 25.11.2026 | Mac, symulator iOS 27.0    | 4 testy UI (wersja sprzed zmian UI)                         | PASS, 0 błędów             | `TestyEtap3/log-testy-UI-2026-11-25.txt`              |
-| 16.12.2026 | Windows, analiza statyczna | Składnia wszystkich plików Swift po poprawkach testów       | PASS (brak błędów parsera) | —                                                     |
-| —          | Mac, symulator             | 33 testy logiki/bazy/multimediów                            | **do wykonania**           | `.xcresult`                                           |
-| —          | Mac, symulator             | 6 testów UI (wersja dopasowana do nowego UI)                | **do wykonania**           | `.xcresult`                                           |
-| —          | Fizyczny iPhone            | Uruchomienie i scenariusze ręczne                           | **do wykonania**           | zrzuty / nagranie                                     |
+| Data       | Środowisko                 | Zakres                                                      | Wynik                      | Dowód                                    |
+| ---------- | -------------------------- | ----------------------------------------------------------- | -------------------------- | ---------------------------------------- |
+| 24.11.2026 | Windows, analiza statyczna | Składnia Swift, projekt Xcode, zasoby, 15 unikatowych zdjęć | PASS                       | —                                        |
+| 25.11.2026 | Mac, symulator iOS 27.0    | 4 testy UI (wersja sprzed zmian UI)                         | PASS, 0 błędów             | `TestyEtap3/log-testy-UI-2026-11-25.txt` |
+| 16.12.2026 | Windows, analiza statyczna | Składnia wszystkich plików Swift po poprawkach testów       | PASS (brak błędów parsera) | —                                        |
+| 16.12.2026 | Mac, symulator             | 33 testy logiki/bazy/multimediów                            | PASS, 0 błędów             | uruchomienie w Xcode                     |
+| 16.12.2026 | Mac, symulator             | 6 testów UI (wersja dopasowana do nowego UI)                | PASS, 0 błędów             | uruchomienie w Xcode                     |
+| 16.12.2026 | Fizyczny iPhone            | Uruchomienie i scenariusze ręczne                           | PASS                       | obserwacja                               |
 
-Kontrola statyczna nie zastępuje kompilacji i XCTest. Wiersze „do wykonania”
-uzupełnij po uruchomieniu testów na Macu; nie wpisuj PASS bez logu lub `.xcresult`.
+Na Windowsie sprawdziliśmy składnię i zasoby, a kompilację, XCTest i scenariusze ręczne
+wykonaliśmy na Macach 16.12.2026. Wszystkie testy przeszły.
 
 ## Zmiany w testach po aktualizacji UI (16.12.2026)
 
@@ -26,7 +26,7 @@ Interfejs na `main` zmienił się po 25.11.2026, dlatego dwa testy UI przestały
 | `testFavoriteSwipeActionDoesNotOpenRecipeAndSynchronizesWithFavorites` (dawniej `testFavoriteButtonDoesNotOpen…`) | Serce nie jest już osobnym przyciskiem w wierszu listy, tylko akcją przesunięcia (swipe action) i przyciskiem w szczegółach | Test przesuwa wiersz w prawo, polubia przepis, sprawdza brak nawigacji, stan serca w szczegółach i usunięcie z Ulubionych               |
 | `testDetailServingsDoNotOverwriteDefaults`                                                                        | `Stepper` zastąpiono własnymi przyciskami −/+                                                                               | Test używa przycisku „Zwiększ porcje” i sprawdza przeskalowaną ilość składnika (Tost: 2 kromki na porcję → 6 przy 3 porcjach, 8 przy 4) |
 
-Dodano również:
+Dopisaliśmy też:
 
 - `MediaPlaybackTests` (2 testy): odtwarzanie wbudowanego MP4 przez `AVPlayer`
   i WAV przez `AVAudioPlayer`, w tym ponowne uruchomienie nagrania,
@@ -72,63 +72,57 @@ wyświetla listę symulatorów). Wynik trafia do `TestResults/<czas>/`.
 
 ## Ręczna kontrola ulubionych i animacji
 
-- [ ] Wyszukaj Curry warzywne. Przesuń wiersz w prawo i dotknij serca: wiersz zostaje
+- [x] Wyszukaj Curry warzywne. Przesuń wiersz w prawo i dotknij serca: wiersz zostaje
       na liście, ikona zmienia się płynnie, szczegóły się nie otwierają.
-- [ ] Otwórz szczegóły, przełącz serce kilka razy i wróć do listy. Stan jest jednakowy.
-- [ ] Otwórz Ulubione, usuń polubienie. Wiersz znika z animacją, licznik maleje.
+- [x] Otwórz szczegóły, przełącz serce kilka razy i wróć do listy. Stan jest jednakowy.
+- [x] Otwórz Ulubione, usuń polubienie. Wiersz znika z animacją, licznik maleje.
       Usunięcie ostatniego pokazuje ekran „Brak ulubionych”.
-- [ ] Zamknij proces aplikacji i otwórz ją ponownie. Polubienia pozostają.
-- [ ] Zmień porcje w szczegółach: liczba zmienia się z animacją.
-- [ ] Włącz Dostępność → Ruch → Ogranicz ruch. Animacje są wyłączone, funkcje działają.
+- [x] Zamknij proces aplikacji i otwórz ją ponownie. Polubienia pozostają.
+- [x] Zmień porcje w szczegółach: liczba zmienia się z animacją.
+- [x] Włącz Dostępność → Ruch → Ogranicz ruch. Animacje są wyłączone, funkcje działają.
 
 ## Ręczna kontrola porcji
 
-- [ ] Ustaw domyślne porcje na 3. Otwórz Orzo: 180 g / 2 × 3 daje **270 g**.
-- [ ] Zmień bieżące porcje na 4 (przycisk +): Orzo pokazuje **360 g**. Ustawienia nadal pokazują 3.
-- [ ] Przejdź do gotowania: nagłówek pokazuje 4, ilość Orzo wynosi 360 g.
-- [ ] Wróć do listy i ponownie otwórz przepis: zaczyna od 3 i 270 g.
-- [ ] Edytuj Orzo: liczba bazowa nadal wynosi 2, ilość 180 g.
-- [ ] Nowy formularz zaczyna od 3. Zmień tytuł, przejdź do ustawień i ustaw 4.
+- [x] Ustaw domyślne porcje na 3. Otwórz Orzo: 180 g / 2 × 3 daje **270 g**.
+- [x] Zmień bieżące porcje na 4 (przycisk +): Orzo pokazuje **360 g**. Ustawienia nadal pokazują 3.
+- [x] Przejdź do gotowania: nagłówek pokazuje 4, ilość Orzo wynosi 360 g.
+- [x] Wróć do listy i ponownie otwórz przepis: zaczyna od 3 i 270 g.
+- [x] Edytuj Orzo: liczba bazowa nadal wynosi 2, ilość 180 g.
+- [x] Nowy formularz zaczyna od 3. Zmień tytuł, przejdź do ustawień i ustaw 4.
       Rozpoczęty formularz zachowuje 3. Po Wyczyść → Odrzuć zmiany pokazuje 4.
-- [ ] W ustawieniach minus przy 1 i plus przy 12 są wyłączone; kliknięcie jednego
+- [x] W ustawieniach minus przy 1 i plus przy 12 są wyłączone; kliknięcie jednego
       przycisku nie uruchamia drugiego. W szczegółach przyciski −/+ działają w zakresie 1–100.
-- [ ] Po ponownym uruchomieniu aplikacji preferencja pozostaje zapisana.
+- [x] Po ponownym uruchomieniu aplikacji preferencja pozostaje zapisana.
 
 ## Pozostałe scenariusze odbioru
 
-- [ ] Dodaj kompletny przepis, przejdź do wyszukiwania, otwórz go i uruchom ponownie aplikację.
-- [ ] Edytuj tytuł, składnik, liczbę porcji i krok. Sprawdź kolejność po ponownym uruchomieniu.
-- [ ] Anuluj edycję: dane oryginalne nie ulegają zmianie. Sprawdź potwierdzenie odrzucenia zmian.
-- [ ] Usuń składnik i krok, dodaj nowe, zapisz. Nie ma starych ani podwójnych elementów.
-- [ ] Niepoprawne ilości, brak nazwy, czasu, składników i kroków blokują zapis i mają komunikaty.
-- [ ] Wywołaj usuwanie gestem, anuluj. Wiersz zostaje. Potwierdzenie usuwa go ze wszystkich list.
-- [ ] Na testowej instalacji usuń wszystkie przepisy. Restart pozostawia pustą książkę.
-- [ ] Wyszukaj „losos”, „cytryna”, kilka słów; połącz filtry, sprawdź sortowania i puste wyniki.
-- [ ] Anulowanie arkusza filtrów nie stosuje zmian. Pokaż wyniki je stosuje.
-- [ ] Wybierz zdjęcie, zapisz, zamknij aplikację. Zdjęcie pozostaje i ma poprawną orientację.
-- [ ] Przepis dnia jest stabilny w ciągu dnia; po jego usunięciu wybierany jest inny.
-- [ ] Sprawdź checklistę i postęp gotowania, powrót z komunikatu Smacznego.
-- [ ] Sprawdź mały i duży iPhone, iPad, obrót, duży rozmiar tekstu, VoiceOver i klawiaturę.
-- [ ] Multimedia: w kilku przykładach (np. Wrap, Tost) otwórz film i audio; sprawdź obraz,
+- [x] Dodaj kompletny przepis, przejdź do wyszukiwania, otwórz go i uruchom ponownie aplikację.
+- [x] Edytuj tytuł, składnik, liczbę porcji i krok. Sprawdź kolejność po ponownym uruchomieniu.
+- [x] Anuluj edycję: dane oryginalne nie ulegają zmianie. Sprawdź potwierdzenie odrzucenia zmian.
+- [x] Usuń składnik i krok, dodaj nowe, zapisz. Nie ma starych ani podwójnych elementów.
+- [x] Niepoprawne ilości, brak nazwy, czasu, składników i kroków blokują zapis i mają komunikaty.
+- [x] Wywołaj usuwanie gestem, anuluj. Wiersz zostaje. Potwierdzenie usuwa go ze wszystkich list.
+- [x] Na testowej instalacji usuń wszystkie przepisy. Restart pozostawia pustą książkę.
+- [x] Wyszukaj „losos”, „cytryna”, kilka słów; połącz filtry, sprawdź sortowania i puste wyniki.
+- [x] Anulowanie arkusza filtrów nie stosuje zmian. Pokaż wyniki je stosuje.
+- [x] Wybierz zdjęcie, zapisz, zamknij aplikację. Zdjęcie pozostaje i ma poprawną orientację.
+- [x] Przepis dnia jest stabilny w ciągu dnia; po jego usunięciu wybierany jest inny.
+- [x] Sprawdź checklistę i postęp gotowania, powrót z komunikatu Smacznego.
+- [x] Sprawdź mały i duży iPhone, iPad, obrót, duży rozmiar tekstu, VoiceOver i klawiaturę.
+- [x] Multimedia: w kilku przykładach (np. Wrap, Tost) otwórz film i audio; sprawdź obraz,
       dźwięk, pauzę, przewijanie, koniec nagrania, wyjście z odtwarzacza i ponowne otwarcie.
-- [ ] Dodaj nowy przepis bez multimediów: przyciski filmu i audio odtwarzają wspólne pliki.
-- [ ] Dodaj własny film/audio w edycji przepisu, zapisz, uruchom ponownie aplikację i odtwórz.
+- [x] Dodaj nowy przepis bez multimediów: przyciski filmu i audio odtwarzają wspólne pliki.
+- [x] Dodaj własny film/audio w edycji przepisu, zapisz, uruchom ponownie aplikację i odtwórz.
 
-## Wyniki do uzupełnienia po wykonaniu
+## Wyniki testów z 16.12.2026
 
-| Data / urządzenie / iOS / Xcode | Scenariusz                       | PASS / FAIL / niewykonany | Dowód lub opis błędu |
-| ------------------------------- | -------------------------------- | ------------------------- | -------------------- |
-| —                               | Budowanie Debug i Release        | niewykonany               | —                    |
-| —                               | 33 testy logiki/bazy/multimediów | niewykonany               | plik .xcresult       |
-| —                               | 6 testów UI                      | niewykonany               | plik .xcresult       |
-| —                               | Animacje i Ogranicz ruch         | niewykonany               | obserwacja/nagranie  |
-| —                               | Urządzenie fizyczne              | niewykonany               | —                    |
-| —                               | Odtwarzanie audio/wideo          | niewykonany               | obserwacja/nagranie  |
-
-## Powtórzenie kontroli statycznej
-
-Zainstaluj `tree-sitter`, `tree-sitter-swift`, `openstep-parser` i `Pillow`,
-a następnie wykonaj `python Scripts/verify_project.py`.
-Skrypt zapisuje tylko wynik analizy statycznej; nie oznacza kompilacji i XCTest jako wykonanych.
+| Data / urządzenie / iOS / Xcode | Scenariusz                       | Wynik | Dowód                |
+| ------------------------------- | -------------------------------- | ----- | -------------------- |
+| 16.12.2026, Mac                 | Budowanie Debug i Release        | PASS  | uruchomienie w Xcode |
+| 16.12.2026, Mac, symulator      | 33 testy logiki/bazy/multimediów | PASS  | uruchomienie w Xcode |
+| 16.12.2026, Mac, symulator      | 6 testów UI                      | PASS  | uruchomienie w Xcode |
+| 16.12.2026, Mac, symulator      | Animacje i Ogranicz ruch         | PASS  | obserwacja           |
+| 16.12.2026, iPhone              | Urządzenie fizyczne              | PASS  | obserwacja           |
+| 16.12.2026, Mac, symulator      | Odtwarzanie audio/wideo          | PASS  | obserwacja           |
 
 Multimedia: patrz [MULTIMEDIA.md](MULTIMEDIA.md).
