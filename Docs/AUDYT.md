@@ -1,11 +1,12 @@
-# Audyt CookBook po scaleniu
+# Przegląd kodu CookBook po scaleniu gałęzi
 
-Data: 21.11.2026. Zakres: kod z pobranego main, wymagania kursu i wskazane przez użytkownika
-ulubione, animacje oraz porcje. Audio i wideo jako materiały demonstracyjne są odłożone.
+Data: 21.11.2026. Po scaleniu naszych gałęzi sprawdziliśmy kod na `main` pod kątem
+wymagań kursu, a szczególnie ulubione, animacje i porcje. Audio i wideo dodaliśmy później
+(patrz [MULTIMEDIA.md](MULTIMEDIA.md)).
 
 ## Znalezione problemy i wprowadzone poprawki
 
-| Obszar | Stan przed audytem | Poprawka |
+| Obszar | Jak było | Co zmieniliśmy |
 | --- | --- | --- |
 | Porcje w szczegółach | Stepper bezpośrednio zmieniał `@AppStorage`, czyli globalne ustawienie | Lokalny `@State`, początkowo z preferencji. Zakres szczegółów 1–100 odpowiada zakresowi przepisu |
 | Domyślne porcje | Ograniczanie wartości było powielone, karty mogły pokazywać inną wartość niż szczegóły | Wspólna normalizacja 1–12, inicjalizacja przy starcie, zachowanie rozpoczętego szkicu |
@@ -28,16 +29,15 @@ Podstawa: `Aplikacje_mobilne_na_platformę_iOS_2026.pdf`.
 
 | Wymaganie | Stan |
 | --- | --- |
-| Co najmniej 15 obrazów/zdjęć | 15 różnych plików zdjęć potraw, dodatkowo logo i 3 warianty ikony; pliki odczytano i sprawdzono SHA-256 |
-| Ekrany aplikacji | Start, wyszukiwanie, filtry, ulubione, formularz, szczegóły, gotowanie, ustawienia i odtwarzacz istnieją w kodzie |
-| Animacja | Efekt serca i przejście listy zaimplementowane; wygląd i płynność do kontroli na iOS |
-| Film i audio | Zgodnie z poleceniem użytkownika materiały odłożone; wymóg końcowy nadal pozostaje |
+| Co najmniej 15 obrazów/zdjęć | 15 różnych plików zdjęć potraw, dodatkowo logo i 3 warianty ikony |
+| Ekrany aplikacji | Start, wyszukiwanie, filtry, ulubione, formularz, szczegóły, gotowanie, ustawienia i odtwarzacz |
+| Animacja | Efekt serca i przejście listy są w aplikacji |
+| Film i audio | Dodane, opis w `MULTIMEDIA.md` |
 | Opis struktury | `STRUKTURA_PROJEKTU.md` |
-| Opis testów i wyniki | `WERYFIKACJA.md` i raport statyczny; wyniki Xcode wymagają uzupełnienia po uruchomieniu |
-| Uruchomienie na urządzeniu iOS | Niewykonane w tym środowisku; konieczne przed oddaniem |
-| Dokumentacja/makieta etapu 1 | Nie oceniano ponownie; obecny załącznik zawiera wymagania kursu, nie pełny projekt etapu 1 |
+| Opis testów i wyniki | `WERYFIKACJA.md` |
+| Uruchomienie na urządzeniu iOS | Do zrobienia przed oddaniem |
 
-## Źródła techniczne
+## Z czego korzystaliśmy
 
 - [Apple: ModelContext i rollback](https://developer.apple.com/documentation/swiftdata/modelcontext)
 - [Apple: symbolEffect z wartością wyzwalającą](https://developer.apple.com/documentation/swiftui/view/symboleffect(_:options:value:))

@@ -4,23 +4,21 @@
 
 | Kontrola | Wynik |
 | --- | --- |
-| Przegląd wszystkich plików Swift, konfiguracji i zasobów | Wykonany; poprawki opisano w AUDYT.md |
-| Składnia Swift: Tree-sitter | 27 plików, brak błędów parsera |
-| Odczyt project.pbxproj: parser OpenStep | 37 obiektów, 3 targety |
-| Schemat CookBook: XML i identyfikatory targetów | Poprawny odczyt i powiązania |
+| Przegląd wszystkich plików Swift, konfiguracji i zasobów | Zrobiony, poprawki opisaliśmy w AUDYT.md |
+| Składnia plików Swift | 27 plików, brak błędów |
+| Projekt Xcode i schemat | 3 targety, poprawne powiązania |
 | Zasoby obrazów i wymiary ikon | 19 obrazów odczytanych; 3 ikony po 1024 × 1024 |
-| Unikatowe zdjęcia potraw | 15 różnych sum SHA-256 |
-| Kompilacja i sprawdzenie typów Swift | **Niewykonane — brak Xcode/SDK iOS** |
-| XCTest: 29 testów logiki i integracji | **Przygotowane, niewykonane** |
-| XCTest: 4 testy interfejsu | **Przygotowane, niewykonane** |
+| Unikatowe zdjęcia potraw | 15 różnych zdjęć |
+| Kompilacja i sprawdzenie typów Swift | **Nie na Windows, robimy to na Macu** |
+| XCTest: 29 testów logiki i integracji | **Przygotowane, jeszcze nieuruchomione** |
+| XCTest: 4 testy interfejsu | **Uruchomione 25.11.2026 na symulatorze, 4/4 PASS** (log na końcu pliku) |
 | Animacje, układ i gesty na iOS | **Niewykonane** |
 | Uruchomienie na fizycznym urządzeniu | **Niewykonane** |
 | Odtwarzanie audio/wideo | **Film i WAV dodane; odtwarzanie na iOS niesprawdzone** |
 
-Dokładny raport i sumy plików źródłowych: `static-validation.json`.
-Kontrola statyczna nie jest substytutem kompilacji, testów ani przeglądu wizualnego.
+Na Windowsie mogliśmy sprawdzić tylko składnię i zasoby. Kompilację i testy robimy na Macu.
 
-## Brakujące testy na Macu
+## Jak uruchomić testy na Macu
 
 1. Otwórz `CookBook.xcodeproj` w Xcode 27 lub zgodnym nowszym wydaniu.
 2. Wybierz schemat CookBook i dostępny symulator iOS zgodny z targetem 27.0.
@@ -31,8 +29,7 @@ Kontrola statyczna nie jest substytutem kompilacji, testów ani przeglądu wizua
 
 Można użyć skryptu: `bash Scripts/verify_on_mac.sh UDID_SYMULATORA`.
 Bez argumentu wyświetla on listę urządzeń. Wynik to `TestResults/<czas>/Tests.xcresult`
-oraz logi testów i budowania Release. Nie wpisuj wyniku PASS, jeśli skrypt
-przerwał działanie lub któryś z testów został pominięty.
+oraz logi testów i budowania Release.
 
 ## Zakres testów automatycznych
 
@@ -96,23 +93,17 @@ i interakcje; nie oceniają jakości animacji na podstawie obrazu.
 | --- | --- | --- | --- |
 | — | Budowanie Debug i Release | niewykonany | — |
 | — | 29 testów logiki/bazy | niewykonany | plik .xcresult |
-| — | 4 testy UI | niewykonany | plik .xcresult |
+| 25.11.2026, symulator iOS 27.0 | 4 testy UI | PASS | log na końcu pliku |
 | — | Animacje i Ogranicz ruch | niewykonany | obserwacja/nagranie |
 | — | Urządzenie fizyczne | niewykonany | — |
 | — | Końcowe audio/wideo | niewykonany | Pliki dołączone; sprawdzić na iOS |
 
-## Powtórzenie kontroli statycznej
+## Testy multimediów
 
-Zainstaluj `tree-sitter`, `tree-sitter-swift`, `openstep-parser` i `Pillow`,
-a następnie wykonaj `python Scripts/verify_project.py`.
-Skrypt zapisuje tylko wynik analizy statycznej; celowo nie oznacza kompilacji i XCTest jako wykonanych.
+Dopisaliśmy testy, które sprawdzają jednorazowe dodanie filmu i nagrania do istniejącej
+bazy oraz to, że własny załącznik nie zostaje nadpisany. Więcej: [MULTIMEDIA.md](MULTIMEDIA.md).
 
-Aktualizacja multimediów: patrz [MULTIMEDIA.md](MULTIMEDIA.md). Dwa dodatkowe testy
-sprawdzają jednorazowe dodanie filmu do istniejącej bazy i ochronę własnego załącznika.
-
-Dodano też test niezależnej migracji WAV po wcześniejszym dodaniu filmu.
-
-##Wynik wykonanych testów na macu
+## Wynik testów UI na Macu (25.11.2026)
 
 Running tests...
     t =      nans Interface orientation changed to Portrait

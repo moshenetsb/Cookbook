@@ -9,9 +9,8 @@
 | `CookBook/Components` | Kolory, wspólne kontrolki, zdjęcia, wiersze, karty i przycisk serca |
 | `CookBook/Views` | Ekrany i lokalny stan interfejsu |
 | `CookBook/Assets.xcassets` | 15 zdjęć, logo, ikony i kolory |
-| `CookBookTests` | Testy reguł biznesowych i prawdziwego magazynu SwiftData |
-| `CookBookUITests` | Scenariusze interakcji wykonywane przez XCTest |
-| `Scripts` | Kontrola statyczna i uruchamianie testów na Macu |
+| `CookBookTests`, `CookBookUITests` | Testy, dołączone w wersji na etap 3 |
+| `Scripts` | Uruchamianie testów na Macu |
 
 Projekt Xcode używa grup synchronizowanych z katalogami. Pliki Swift dodane do
 `CookBook`, `CookBookTests` i `CookBookUITests` są automatycznie objęte odpowiednimi targetami.

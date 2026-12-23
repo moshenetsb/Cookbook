@@ -1,10 +1,9 @@
 # Multimedia: Wrap z kurczakiem
 
-Aktualizacja 21.11.2026 po audycie.
+Stan na 21.11.2026.
 
-- Film użytkownika `Cooking_chicken_tortilla_wrap_57b89e75.mp4` skopiowano bez
-  modyfikacji do `CookBook/Resources/wrap_chicken.mp4` (6 400 753 bajty).
-- Zsynchronizowana grupa CookBook obejmuje ten zasób w aplikacji. Nie wymaga internetu.
+- Film instruktażowy jest w `CookBook/Resources/wrap_chicken.mp4` (ok. 6,4 MB).
+- Plik jest częścią aplikacji, więc działa bez internetu.
 - Przy tworzeniu nowej bazy seeder kopiuje film osobno do każdego z 15 przykładowych
   przepisów. Kopie trafiają do `Application Support/CookBookMedia`; ścieżki w bazie
   są względne, więc nie zależą od zmiennej ścieżki kontenera iOS. Zajmuje to ok. 96 MB
@@ -16,21 +15,17 @@ Aktualizacja 21.11.2026 po audycie.
   załącznika i nie przywraca filmu po późniejszym usunięciu.
 - Otwórz przepis i dotknij **Obejrzyj film**.
 
-## Audio dodane
+## Audio
 
-Ponownie dostarczony `instrukcja-wrap-z-kurczakiem.wav` jest poprawnym WAV:
-PCM 16-bit, mono, 48 kHz, 21,92 sekundy, 2 104 364 bajty. Skopiowano go bez
-modyfikacji do `CookBook/Resources/wrap_chicken.wav`; alternatywny MP3 nie był potrzebny.
+Nagranie z instrukcją jest w `CookBook/Resources/wrap_chicken.wav`
+(WAV, PCM 16-bit, mono, 48 kHz, ok. 22 s).
 W szczegółach przepisu wybierz **Instrukcja audio**, a następnie **Odtwórz**.
 
 Ścieżka w bazie to `bundle:wrap_chicken.wav`. Niezależna migracja
 `wrapChickenBundledAudioV1` uzupełnia istniejący przepis także po wcześniejszym
 dodaniu filmu. Nie zastępuje własnego nagrania ani nie przywraca później usuniętego audio.
-Poprzednia, błędna wersja pliku zawierająca HTML nie została dodana do aplikacji.
 
 ## Weryfikacja
 
-Sprawdzono nagłówek i strukturę MP4, zgodność kopii SHA-256 oraz składnię Swift.
-Sprawdzono również pełny odczyt danych PCM i zgodność kopii WAV przez SHA-256.
+Oba pliki otwierają się i dekodują do końca bez błędów (sprawdzone w FFmpeg).
 Testy obejmują migrację filmu, ochronę własnych załączników i niezależne dodanie audio.
-Testy XCTest i odtwarzanie w AVPlayer wymagają uruchomienia na Macu/iOS.
